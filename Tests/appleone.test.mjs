@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { buildAppleTvRules } from "../src/network/apple-direct.mjs";
 
 const root=path.resolve(import.meta.dirname,"..");
@@ -67,5 +68,18 @@ test("candidate preserves formal plugin and secret placeholders",()=>{
   assert.match(candidate,/AppleOneMasterRefresh = switch,false/);
   assert.doesNotMatch(candidate,/hostname = [^\n]*play\.itunes\.apple\.com/);
   assert.doesNotMatch(candidate,/hostname = [^\n]*play-edge\.itunes\.apple\.com/);
+});
+
+test("only opted-in long movie tracks use bulk Google fallback",()=>{
+  const source=fs.readFileSync(path.join(root,"src/apple-tv/legacy-movie-fallback.js"),"utf8");
+  const guard=vm.runInNewContext(source+"\nappleOneUseBulkFallback");
+  assert.equal(guard("AI","true",Array(1928)),true);
+  assert.equal(guard("AI",false,Array(1928)),false);
+  assert.equal(guard("Probe",true,Array(1928)),false);
+  assert.equal(guard("AI",true,Array(20)),false);
+  const plugin=fs.readFileSync(path.join(root,"Loon/DualSubs.AppleOne.Candidate.plugin"),"utf8");
+  const rules=plugin.split("\n").filter(line=>line.includes("Translate.AppleOne.Movie.v610.bundle.js"));
+  assert.equal(rules.length,2);
+  assert.ok(rules.every(line=>line.includes("{AppleAIV6GoogleFallback}]")));
 });
 

@@ -68,4 +68,11 @@ injection, AI coverage, iPhone DNS A/B, and final rollback remain pending.
 - A parser regression test now checks that sparse numbered JSON preserves cue
   indexes and that truncated positional arrays cannot shift translations onto
   the wrong cue. This parser fix has not been verified on the device.
+- With experimental splitting off and the movie engine set to AI, the player
+  retained the track but had reset its subtitle switch to off. After turning
+  it on, playback around minute 37 showed English-only cues. Loon completed
+  three legacy translation tasks in 5.28–5.53 s. A task received 236855 bytes
+  and logged repeated `MOVIE_DEADLINE` for 1928 cues across 322 batches.
+  The candidate now routes large legacy inputs to Google when the movie
+  fallback switch is enabled. Its actual device output requires a retest.
 

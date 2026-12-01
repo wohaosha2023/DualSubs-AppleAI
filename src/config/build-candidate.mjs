@@ -24,11 +24,23 @@ function patchIRingoBundle(name){
 patchIRingoBundle("request");
 patchIRingoBundle("response");
 
+const legacyMoviePath="Scripts/Translate.AppleAI.Movie.v56.bundle.js";
+const candidateMoviePath="Scripts/Translate.AppleOne.Movie.v610.bundle.js";
+const legacyMovie=fs.readFileSync(path.join(root,legacyMoviePath),"utf8");
+const movieDispatch="if(AppleAIConfig.mode!=='Google')return AppleAITranslate(n,s,r,AppleAIConfig,AppleAIRequest,t.log);";
+if(legacyMovie.split(movieDispatch).length!==2)throw new Error("Unexpected movie dispatch");
+const guardedMovie=legacyMovie.replace(movieDispatch,`if(appleOneUseBulkFallback(AppleAIConfig.mode,globalThis.$argument.AppleAIV6GoogleFallback,n)){e="Google";t.log("[AppleOne] FULL_TRACK_GOOGLE cues="+n.length);}else ${movieDispatch}`);
+const fallbackSource=fs.readFileSync(path.join(root,"src/apple-tv/legacy-movie-fallback.js"),"utf8");
+fs.writeFileSync(path.join(root,candidateMoviePath),guardedMovie+"\n"+fallbackSource);
+
 let plugin=base
   .replace("#!name = DualSubs AppleAI V6.0.6 (Rollback to 6.0.4)","#!name = Apple One Unified V6.1.0 Candidate")
   .replace("#!version = 6.0.6","#!version = 6.1.0-candidate")
   .replace("#!desc = ","#!desc = 候选版：整合 iRingo v3.4.4、Apple TV/Fitness 字幕与精确 DIRECT；停用即可回滚 V6.0.6。\\n")
   .replaceAll(`${branchBase}/main/`,`${branchBase}/`)
+  .replaceAll(`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/${legacyMoviePath}`,`${branchBase}/${candidateMoviePath}`)
+  .replaceAll("{AppleAIRoute},{AppleAIMovieMode}]","{AppleAIRoute},{AppleAIMovieMode},{AppleAIV6GoogleFallback}]")
+  .replace("仅电影 AI 分片模式生效。AI 未完成的字幕发送至 Google 补译（默认开启）；关闭仅使用 AI，失败保留英文。Google 译文独立缓存。","电影 AI 分片漏翻或收到整片字幕时发送字幕文本至 Google 保底。关闭后仅使用 AI，失败保留英文。")
   .replaceAll("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v604.js",`${branchBase}/Scripts/AppleAI.Movie.Window.v610.js`);
 
 plugin=injectAfterHeader(plugin,"[Argument]",`
