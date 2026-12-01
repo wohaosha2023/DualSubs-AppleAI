@@ -26,7 +26,7 @@ not rewrite UTS response bodies for that purpose.
 
 Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
 
-- 5 tests passed, 0 failed (rerun after each generated candidate change).
+- 6 tests passed, 0 failed (rerun after each generated candidate change).
 - 259 virtual windows and 262 total subtitle segments preserved.
 - Total duration remained 7808.487 seconds and three discontinuities remained.
 - A cue spanning a 30-second boundary was selected by both adjacent windows.
@@ -74,5 +74,11 @@ injection, AI coverage, iPhone DNS A/B, and final rollback remain pending.
   three legacy translation tasks in 5.28–5.53 s. A task received 236855 bytes
   and logged repeated `MOVIE_DEADLINE` for 1928 cues across 322 batches.
   The candidate now routes large legacy inputs to Google when the movie
-  fallback switch is enabled. Its actual device output requires a retest.
+  fallback switch is enabled.
+- After refreshing the candidate subscription, `12 Monkeys` reopened and
+  resumed from 38:01 with the subtitle toggle re-enabled. Picture-in-picture
+  displayed Chinese and English together. Loon recorded a completed response
+  task from `Translate.AppleOne.Movie.v610.bundle.js` in 5.80 s. This verifies
+  the long-track fallback in the sampled session. Windowed AI coverage and
+  subtitle toggle persistence across reopen still require verification.
 
