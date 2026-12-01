@@ -1,4 +1,4 @@
-#!name = DualSubs AppleAI V6.0.1 (Experimental Movie Windows)
+#!name = DualSubs AppleAI V6.0.2 (Movie Diagnostics)
 #!desc = 流媒体平台字幕增强及双语模块\n如需恢复TV完整支持\n请配合“ iRingo: 📺 TV”使用\nAI 模式仅用于 Apple 服务，字幕文本发送至硅基流动。
 #!openUrl = https://dualsubs.github.io/preferences/
 #!author = VirgilClyne[https://github.com/VirgilClyne]
@@ -7,7 +7,7 @@
 #!tag = 🍿️ DualSubs
 #!system = iOS,iPadOS,macOS,tvOS
 #!date = 2026-11-03 07:41:05
-#!version = 6.0.1
+#!version = 6.0.2
 #!system_version = 15
 
 [Argument]
@@ -34,10 +34,10 @@ response if ${url} ~= /^https:\/\/dualsubs\.github\.io\/api\/External(?:\?.*)?$/
 response if ${url} ~= /^https:\/\/dualsubs\.github\.io\/api\/API_Translate(?:\?.*)?$/i then response.body.mock_file("json", "https://github.com/DualSubs/Universal/releases/download/v1.8.3/DualSubs.API.Translate.PreferencePanes.json", 200) | response.header.add(["X-PreferencePanes-Version", "Cache-Control"], ["1.8.3", "no-store"])
 
 [Script]
-request if ${url} ~= /^https:\/\/vod-[a-z0-9-]+-(?:aoc|svod|amt)\.tv\.apple\.com\/appleai-v6\/[a-f0-9]{16}\/\d{1,4}\.webvtt(?:\?.*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v601.js", {${AppleAIMode}, ${AppleAIMovieMode}, ${AppleAIKey}, ${AppleAIModel}, ${AppleAIRoute}, ${Position}, ${ShowOnly}, ${Languages[1]}}) with timeout=12, tag="AppleAI.V6.Movie.Window"
-response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles(_V\d)?\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v601.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
-response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v601.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
-response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v601.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
+request if ${url} ~= /^https:\/\/vod-[a-z0-9-]+-(?:aoc|svod|amt)\.tv\.apple\.com\/appleai-v6\/[a-f0-9]{16}\/\d{1,4}\.webvtt(?:\?.*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v602.js", {${AppleAIMode}, ${AppleAIMovieMode}, ${AppleAIKey}, ${AppleAIModel}, ${AppleAIRoute}, ${Position}, ${ShowOnly}, ${Languages[1]}}) with timeout=12, tag="AppleAI.V6.Movie.Window"
+response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles(_V\d)?\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v602.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
+response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v602.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
+response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v602.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
 http-request ^https:\/\/dualsubs\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$ requires-body=1, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js, tag=PreferencePanes.API
 http-response ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/playlist\.m3u8 requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV.M3U8.Master.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles(_V\d)?\.m3u8\?(.*)subtype= requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV.M3U8.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
