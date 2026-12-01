@@ -42,11 +42,15 @@ test("movie playlist becomes 259 windows without changing total duration",async(
   assert.equal((out.match(/#EXT-X-DISCONTINUITY/g)||[]).length,3);
 });
 
-test("DIRECT rules stay scoped and include observed Apple TV media",()=>{
+test("DIRECT rules stay scoped and include observed Apple service hosts",()=>{
   const rules=buildAppleTvRules();
   assert.ok(rules.includes("DOMAIN-SUFFIX,tv.apple.com,DIRECT"));
   assert.ok(rules.includes("DOMAIN,play-edge-cdn.itunes.apple.com,DIRECT"));
+  assert.ok(rules.includes("DOMAIN,amp-api.fitness.apple.com,DIRECT"));
+  assert.ok(rules.includes("DOMAIN,profile.gc.apple.com,DIRECT"));
+  assert.ok(rules.includes("DOMAIN,stats.gc.apple.com,DIRECT"));
   assert.equal(rules.some(r=>r.includes("DOMAIN-SUFFIX,apple.com")),false);
+  assert.equal(rules.some(r=>r.includes("DOMAIN-SUFFIX,gc.apple.com")),false);
   assert.equal(rules.some(r=>r.includes("icloud.com")),false);
 });
 

@@ -40,6 +40,9 @@ DOMAIN,play-edge.itunes.apple.com,DIRECT
 DOMAIN,play-edge-cdn.itunes.apple.com,DIRECT
 DOMAIN,hls.itunes.apple.com,DIRECT
 DOMAIN,hls-svod.itunes.apple.com,DIRECT
+DOMAIN,amp-api.fitness.apple.com,DIRECT
+DOMAIN,profile.gc.apple.com,DIRECT
+DOMAIN,stats.gc.apple.com,DIRECT
 DOMAIN-SUFFIX,tv.apple.com,DIRECT
 
 [Rewrite]

@@ -10,14 +10,22 @@ News+ and iCloud+ were not changed or tested.
 - `play-edge.itunes.apple.com` QUIC connections used DIRECT.
 - `vod-ap-aoc.tv.apple.com` movie media segments used the user's FINAL proxy
   policy, so Apple TV did not meet the all-DIRECT acceptance condition.
+- Fitness+ opened, but its content areas stayed blank. The observed
+  `amp-api.fitness.apple.com` request used FINAL/the US proxy and took 26.91 s.
+- Apple Music initially showed a blank launch view and then loaded its Home and
+  Now Playing UI. A complete audio-start assertion was not recorded.
+- Apple Arcade loaded its catalogue. `profile.gc.apple.com` and
+  `stats.gc.apple.com` used FINAL/the US proxy; QUIC was blocked and TCP fell
+  back through that proxy. `apptrailers.itunes.apple.com` was already DIRECT.
 
-## Candidate TV/Fitness rules
+## Candidate Apple One rules
 
 The generated candidate uses exact `DOMAIN` rules for UTS, tempo, play, and
-HLS hosts plus the service-specific `DOMAIN-SUFFIX,tv.apple.com,DIRECT`. It
-does not add broad Apple/iTunes/iCloud suffixes. Music and Arcade domains are
-not guessed into the candidate; they will be added only after request-log
-classification on the device.
+HLS hosts plus the service-specific `DOMAIN-SUFFIX,tv.apple.com,DIRECT`. Exact
+device-observed rules were also added for `amp-api.fitness.apple.com`,
+`profile.gc.apple.com`, and `stats.gc.apple.com`. It does not add broad
+Apple/iTunes/iCloud/Game Center suffixes. No Music rule was guessed from an
+unclassified request.
 
 ## DNS experiment status
 

@@ -9,9 +9,18 @@ export const appleTvDirectDomains = Object.freeze([
   "hls-svod.itunes.apple.com"
 ]);
 
+// Exact service hosts captured from the device on 2026-12-01. Keep this list
+// narrow: no apple.com, itunes.apple.com, icloud.com, or gc.apple.com suffixes.
+export const observedServiceDirectDomains = Object.freeze([
+  "amp-api.fitness.apple.com",
+  "profile.gc.apple.com",
+  "stats.gc.apple.com"
+]);
+
 export function buildAppleTvRules() {
   return [
     ...appleTvDirectDomains.map(domain => `DOMAIN,${domain},DIRECT`),
+    ...observedServiceDirectDomains.map(domain => `DOMAIN,${domain},DIRECT`),
     // Service-specific suffix observed for Apple TV/Fitness media. This does
     // not capture apple.com, itunes.apple.com or iCloud globally.
     "DOMAIN-SUFFIX,tv.apple.com,DIRECT"

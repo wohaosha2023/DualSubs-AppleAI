@@ -10,6 +10,9 @@ Device path: iPhone Mirroring on the user's Mac, same Wi-Fi, Loon enabled.
 | R01 | Pass (play/subtitle menu) | V6.0.6 plus iRingo v3.4.4 played `12 Monkeys`; `dualsubs-translate` was present and selected. Protected video rendered black in Mirroring, so picture/subtitle text itself was not judged from the Mac window. |
 | R03 | Pass at baseline | Search entry produced the translated track in the subtitle language list. |
 | R13 Apple TV | Fail at baseline | `play-edge-cdn`/rewritten `play-edge` subtitle requests were DIRECT, but observed `vod-ap-aoc.tv.apple.com` media segments matched FINAL and used a proxy policy. |
+| R13 Fitness+ | Fail at baseline | Fitness+ content stayed blank; `amp-api.fitness.apple.com` matched FINAL/the US proxy and one request took 26.91 s. |
+| R13 Music | Partial pass at baseline | Home and Now Playing UI loaded after an initially blank launch view; an audio-start assertion was not recorded. |
+| R13 Arcade | Pass at baseline (catalogue) | Arcade catalogue loaded. `profile.gc.apple.com` and `stats.gc.apple.com` still used the US proxy with QUIC-block/TCP fallback, so all-DIRECT acceptance is pending. |
 | QUIC control | Pass | The independent AppleAI QUIC fallback plugin showed `资源未启用`; `play-edge.itunes.apple.com` QUIC traffic remained DIRECT. |
 
 The request detail showed iRingo's exact rewrite from
@@ -23,7 +26,7 @@ not rewrite UTS response bodies for that purpose.
 
 Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
 
-- 5 tests passed, 0 failed.
+- 5 tests passed, 0 failed (rerun after each generated candidate change).
 - 259 virtual windows and 262 total subtitle segments preserved.
 - Total duration remained 7808.487 seconds and three discontinuities remained.
 - A cue spanning a 30-second boundary was selected by both adjacent windows.
@@ -33,7 +36,7 @@ Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
 
 ## Pending real-device candidate matrix
 
-R02, R04–R12, Fitness+ R12, the four-service portion of R13, DNS R14, optional
+R02, R04–R12, Fitness+ R12, all-DIRECT completion for R13, DNS R14, optional
 F1 R15, and final rollback R16 require enabling the candidate in Loon. That is
 a VPN configuration change and is intentionally pending explicit action-time
 confirmation. The formal subscription has not been overwritten.
