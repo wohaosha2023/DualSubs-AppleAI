@@ -1,0 +1,10 @@
+#!name = AppleAI QUIC Fallback (Experimental)
+#!desc = 仅拒绝 play-edge.itunes.apple.com 的 QUIC 连接，测试 Apple TV 字幕轨道注入。普通 HTTPS 不受此规则限制。播放异常时停用本插件。
+#!author = AppleAI
+#!homepage = https://github.com/wohaosha2023/DualSubs-AppleAI
+#!system = iOS,iPadOS,macOS,tvOS
+#!version = 1.0.0
+#!tag = AppleAI
+
+[Rule]
+AND,((DOMAIN,play-edge.itunes.apple.com),(PROTOCOL,QUIC)),REJECT
