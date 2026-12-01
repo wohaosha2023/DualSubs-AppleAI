@@ -18,6 +18,10 @@ test("AI parser retains partial numbered output and accepts validated JSON",()=>
   assert.equal(partial.has(1),false);
   const json=windowing.aa64ParseAI({message:{content:'["你好","再见"]'},finish_reason:"stop"},items,"ZH");
   assert.deepEqual([...json.values()],["你好","再见"]);
+  const sparse=windowing.aa64ParseAI({message:{content:'{"2":"再见"}'},finish_reason:"stop"},items,"ZH");
+  assert.deepEqual([...sparse],[[1,"再见"]]);
+  const short=windowing.aa64ParseAI({message:{content:'["再见"]'},finish_reason:"stop"},items,"ZH");
+  assert.equal(short.size,0);
 });
 
 test("VTT parser preserves cross-window cues",()=>{

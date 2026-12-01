@@ -53,3 +53,19 @@ Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
 Music playback and Arcade routing under the candidate, cold-session track
 injection, AI coverage, iPhone DNS A/B, and final rollback remain pending.
 
+### Movie subtitle engine comparison
+
+- With global AI mode and the movie engine still set to Google, the player
+  initially selected English. `dualsubs-translate` was available. Selecting it
+  produced bilingual subtitles at about 37:24, after pause/resume and a
+  10-second skip, and after seeking to 1:11:02.
+- With the movie engine set to AI and 30-second splitting enabled, the reopened
+  player retained `dualsubs-translate`. Playback advanced after seeking to
+  1:30:55, but no subtitles were visible in the sampled interval. Loon showed
+  DIRECT media GETs and completed iRingo UTS tasks. No matching window or
+  playlist task was captured in the inspected task list. The failure point
+  and AI versus Google per-cue coverage remain unconfirmed.
+- A parser regression test now checks that sparse numbered JSON preserves cue
+  indexes and that truncated positional arrays cannot shift translations onto
+  the wrong cue. This parser fix has not been verified on the device.
+

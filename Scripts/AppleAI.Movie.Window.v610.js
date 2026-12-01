@@ -124,11 +124,17 @@ function aa64ParseAI(choice,items,target){
   // same language/content validation used by the legacy parser.
   if(/^[\[{]/.test(text)){
     try{
-      const parsed=JSON.parse(text),map=new Map(),values=Array.isArray(parsed)?parsed:Object.keys(parsed||{}).sort((a,b)=>Number(a)-Number(b)).map(k=>parsed[k]);
-      if(Array.isArray(values)&&values.length<=items.length){
-        values.forEach((value,i)=>{if(i<items.length&&aa64Valid(value,items[i].text,target))map.set(i,value.trim());});
-        if(map.size)return map;
+      const parsed=JSON.parse(text);
+      const map=new Map();
+      // A short array cannot distinguish a missing middle cue from a missing
+      // tail. Fall back to retry unless every positional slot is present.
+      const entries=Array.isArray(parsed)
+        ? (parsed.length===items.length?parsed.map((value,i)=>[i,value]):[])
+        : Object.entries(parsed??{}).filter(([key])=>/^[1-9]\d*$/.test(key)).map(([key,value])=>[Number(key)-1,value]);
+      for(const [i,value] of entries){
+        if(i<items.length&&aa64Valid(value,items[i].text,target))map.set(i,value.trim());
       }
+      if(map.size)return map;
     }catch(_){/* Continue with the numbered-line parser. */}
   }
   const rows=text.split(/\r?\n/).filter(x=>x.trim()),truncated=choice.finish_reason==="length";
