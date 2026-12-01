@@ -26,11 +26,13 @@ not rewrite UTS response bodies for that purpose.
 
 Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
 
-- 6 tests passed, 0 failed (rerun after each generated candidate change).
+- 11 tests passed, 0 failed.
 - 259 virtual windows and 262 total subtitle segments preserved.
 - Total duration remained 7808.487 seconds and three discontinuities remained.
 - A cue spanning a 30-second boundary was selected by both adjacent windows.
 - Partial numbered AI output and validated JSON output were retained.
+- Mocked HTTP 429, timeout, empty, truncated and invalid AI replies preserved
+  the original cues. Enabling Google fallback filled those cues in each case.
 - Formal V6.0.6 files were byte-unmodified by this branch.
 - No API key-shaped value was present in the candidate.
 
@@ -50,8 +52,29 @@ Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
   Its 38-second preview advanced past 0:06. Full workout, subtitles, and
   end-to-end Fitness+ routing remain unverified.
 
-Music playback and Arcade routing under the candidate, cold-session track
-injection, AI coverage, iPhone DNS A/B, and final rollback remain pending.
+### Home and cold-start playback
+
+- R04 failed at 22:36. Home → Continue Watching opened `12 Monkeys` at
+  39:07, and playback advanced to 39:31 without seeking. The subtitle switch
+  was on. The language menu contained English, English CC and Latin American
+  Spanish only. The request list did not expose a matching MZPlay request for
+  this interval. This leaves app cache reuse and opaque transport unresolved.
+- R05 cold start 1 of 5 failed. The Apple TV app card was dismissed in the
+  switcher before launch. Home → Continue Watching advanced to 37:59 and
+  showed the same three native options with subtitles enabled.
+
+### Apple One direct routing
+
+| Service | iPhone observation | Outstanding check |
+|---|---|---|
+| Apple TV | Movie time advanced and bilingual subtitles rendered in the search/detail playback sample. Media CDN and playback requests were DIRECT in sampled sessions. | Restore the translation track in Home resume, then complete the cold-start and pause-duration matrix. |
+| Fitness+ | Kyle and Gregg previews advanced. Gregg's preview rendered video and bilingual text. Gregg's 20-minute workout progressed through countdown, displayed changing bilingual cues, and advanced its timer. The mirror showed a black protected video surface. Loon showed DIRECT `hls.itunes.apple.com` for preview, DIRECT `hls-svod.itunes.apple.com` for workout subtitle requests, and an overlapping DIRECT `play.itunes.apple.com` QUIC connection. | Confirm both workouts with full video on the phone display, playback resumption, and the catalogue API route. |
+| Music | The active song advanced and the lyrics changed. Two DIRECT `amp-api.music.apple.com` requests took 3.99 and 4.04 s. Artwork requests were DIRECT. | Identify a fresh audio-CDN transfer attributable to Music. The `aod.itunes.apple.com` transfer during the Fitness+ test is insufficient evidence for Music. |
+| Arcade | The Arcade landing page and a new game's detail loaded. `stats.gc.apple.com` matched the candidate DIRECT rule (18.03 KB received over TCP), and `init.gc.apple.com` went DIRECT (13.30 KB received). | Verify game launch/entitlement and a fresh `profile.gc.apple.com` request. |
+
+The iPhone's original Wi-Fi resolver logged 8 ms for the Arcade stats hostname
+and 15 ms for the init hostname. The device DNS A/B matrix and rollback
+verification remain open.
 
 ### Movie subtitle engine comparison
 
@@ -79,6 +102,12 @@ injection, AI coverage, iPhone DNS A/B, and final rollback remain pending.
   resumed from 38:01 with the subtitle toggle re-enabled. Picture-in-picture
   displayed Chinese and English together. Loon recorded a completed response
   task from `Translate.AppleOne.Movie.v610.bundle.js` in 5.80 s. This verifies
-  the long-track fallback in the sampled session. Windowed AI coverage and
-  subtitle toggle persistence across reopen still require verification.
+  the long-track fallback in the sampled session.
+- With 30-second splitting on, re-opening the film again showed the subtitle
+  toggle off and retained `dualsubs-translate`. After enabling subtitles, the
+  device requested virtual windows 77–79. Windows 78 and 79 returned 8/8 and
+  10/10 AI translations respectively, with zero Google fills and zero missing
+  cues, in 3.05 s and 3.00 s. Bilingual subtitles were visible in PiP after
+  pausing and resuming from 38:57. This establishes sampled AI coverage and
+  playback rendering. It does not establish coverage for the entire film.
 

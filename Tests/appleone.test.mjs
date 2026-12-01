@@ -83,3 +83,30 @@ test("only opted-in long movie tracks use bulk Google fallback",()=>{
   assert.ok(rules.every(line=>line.includes("{AppleAIV6GoogleFallback}]")));
 });
 
+for(const [scenario,reply] of [
+  ["HTTP 429",async()=>({status:429})],
+  ["network timeout",async()=>{throw new Error("timeout");}],
+  ["empty response",async()=>({status:200,body:'{"choices":[]}'})],
+  ["truncated response",async()=>({status:200,body:JSON.stringify({choices:[{finish_reason:"length",message:{content:"1. 未完成"}}]})})],
+  ["invalid response format",async()=>({status:200,body:"not JSON"})]
+]){
+  test(`window preserves the original on ${scenario} and can fill with Google`,async()=>{
+    const id="0123456789abcdef";
+    const body=fs.readFileSync(path.join(root,"Tests/fixtures/source.webvtt"),"utf8");
+    const record=JSON.stringify({at:Date.now(),duration:90,body});
+    const url=`https://vod-ap-aoc.tv.apple.com/appleai-v6/${id}/0.webvtt`;
+    const store={read:key=>key.endsWith(`source.${id}`)?record:null,write:()=>true};
+    const config={key:"sk-"+"test",mode:"AI",movieMode:"AI",model:"test",target:"ZH",position:"Reverse"};
+    const original=windowing.aa6Select(windowing.aa6ParseVTT(body),0,90)[0].text;
+    const google=async()=>({status:200,body:'[[["测试译文"]]]'});
+    const disabled=await windowing.aa6Segment(url,{...config,googleFallback:false},store,reply,()=>{},google);
+    assert.equal(disabled.status,200);
+    assert.ok(disabled.body.includes(original));
+    assert.ok(!disabled.body.includes("测试译文"));
+    const enabled=await windowing.aa6Segment(url,{...config,googleFallback:true},store,reply,()=>{},google);
+    assert.equal(enabled.status,200);
+    assert.ok(enabled.body.includes(original));
+    assert.ok(enabled.body.includes("测试译文"));
+  });
+}
+
