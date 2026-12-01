@@ -29,6 +29,15 @@ unclassified request.
 
 ## DNS experiment status
 
+Mac resolver pre-screen on 2026-12-01: three A queries each for
+`play-edge.itunes.apple.com`, `vod-fa-aoc.tv.apple.com`, and
+`amp-api.fitness.apple.com`. The default resolver returned NOERROR 9/9
+with a reported 0 ms (local caching may account for this). AliDNS returned
+NOERROR 8/9 with a 30–1318 ms successful range. DNSPod returned NOERROR 9/9
+in 27–1961 ms. Cloudflare DoH received no HTTP or DNS response on 9 direct
+HTTPS attempts (7 connection timeouts and 2 TLS errors). This is a Mac
+resolver pre-screen. The iPhone retained its original DNS for playback.
+
 No global DNS setting has been changed. Baseline, system DNS, AliDNS
 `223.5.5.5`, Tencent DNSPod `119.29.29.29`, and a verified DoH endpoint remain
 candidate groups for a single-variable A/B test. Each global DNS change will

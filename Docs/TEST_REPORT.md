@@ -34,10 +34,22 @@ Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
 - Formal V6.0.6 files were byte-unmodified by this branch.
 - No API key-shaped value was present in the candidate.
 
-## Pending real-device candidate matrix
+## Candidate on iPhone, original DNS
 
-R02, R04–R12, Fitness+ R12, all-DIRECT completion for R13, DNS R14, optional
-F1 R15, and final rollback R16 require enabling the candidate in Loon. That is
-a VPN configuration change and is intentionally pending explicit action-time
-confirmation. The formal subscription has not been overwritten.
+- Loon showed V6.1.0 Candidate enabled and standalone iRingo, V6.0.6, and the
+  experimental QUIC fallback disabled. The Master refresh switch was off.
+- `12 Monkeys` reopened from its detail page. Playback advanced from 34:56
+  to 35:05, then after pause and resume reached 35:31. The subtitle menu
+  still listed `dualsubs-translate`. Its global subtitle toggle was off in
+  that session. After turning it on, PiP displayed original English cues
+  with the Probe interception marker. Chinese AI output remains unverified.
+- Loon reported DIRECT for `play-edge.itunes.apple.com` and movie segments
+  on `vod-fa-aoc.tv.apple.com`. One 3.58 MB segment took 2.72 s. The sample
+  confirms segment delivery over DIRECT for this session.
+- Fitness+ loaded the Strength catalogue and `Strength with Kyle` detail.
+  Its 38-second preview advanced past 0:06. Full workout, subtitles, and
+  end-to-end Fitness+ routing remain unverified.
+
+Music playback and Arcade routing under the candidate, cold-session track
+injection, AI coverage, iPhone DNS A/B, and final rollback remain pending.
 
