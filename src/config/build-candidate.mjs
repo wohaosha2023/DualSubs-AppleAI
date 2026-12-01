@@ -1,0 +1,56 @@
+import fs from "node:fs";
+import path from "node:path";
+import { buildAppleTvRules } from "../network/apple-direct.mjs";
+
+const root=path.resolve(import.meta.dirname,"../..");
+const base=fs.readFileSync(path.join(root,"Loon/DualSubs.AppleAI.plugin"),"utf8");
+const branchBase="https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified";
+
+function injectAfterHeader(text,header,content){
+  const marker=`${header}\n`;
+  const at=text.indexOf(marker);
+  if(at<0)throw new Error(`Missing section ${header}`);
+  return text.slice(0,at+marker.length)+content.trim()+"\n"+text.slice(at+marker.length);
+}
+
+function patchIRingoBundle(name){
+  const input=fs.readFileSync(path.join(root,`vendor/NSRingo-TV-v3.4.4/${name}.bundle.js`),"utf8");
+  const marker=/([A-Za-z_$][\w$]*)\.logLevel=M\.LogLevel;/;
+  if(!marker.test(input))throw new Error(`Unexpected iRingo ${name} bundle`);
+  const output=input.replace(marker,(_,logger)=>`M.ThirdParty=M.iRingoThirdParty??M.ThirdParty;M.isWorkaroundSSLPinning=M.iRingoWorkaroundSSLPinning??M.isWorkaroundSSLPinning;${logger}.logLevel=M.iRingoLogLevel??M.LogLevel;`);
+  fs.writeFileSync(path.join(root,`Scripts/AppleOne.iRingo.${name}.v344.js`),output);
+}
+
+patchIRingoBundle("request");
+patchIRingoBundle("response");
+
+let plugin=base
+  .replace("#!name = DualSubs AppleAI V6.0.6 (Rollback to 6.0.4)","#!name = Apple One Unified V6.1.0 Candidate")
+  .replace("#!version = 6.0.6","#!version = 6.1.0-candidate")
+  .replace("#!desc = ","#!desc = 候选版：整合 iRingo v3.4.4、Apple TV/Fitness 字幕与精确 DIRECT；停用即可回滚 V6.0.6。\\n")
+  .replaceAll(`${branchBase}/main/`,`${branchBase}/`)
+  .replaceAll("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v604.js",`${branchBase}/Scripts/AppleAI.Movie.Window.v610.js`);
+
+plugin=injectAfterHeader(plugin,"[Argument]",`
+iRingoThirdParty = switch,true,tag=[iRingo] 第三方 App 关联,desc=兼容旧 ThirdParty；仅传给 iRingo TV 模块。
+iRingoWorkaroundSSLPinning = switch,true,tag=[iRingo] 播放域名兼容,desc=兼容旧 isWorkaroundSSLPinning；不新增证书固定规避范围。
+iRingoLogLevel = select,"WARN","OFF","ERROR","INFO","DEBUG","ALL",tag=[iRingo] 日志等级,desc=与 DualSubs LogLevel 分离；旧持久化值仍作为回退。
+AppleOneMasterRefresh = switch,false,tag=[实验] 续播 Master 条件缓存刷新,desc=默认关闭；仅移除 Master 请求的 ETag/Last-Modified 条件并请求 no-cache，不改 URL、DRM 或授权。
+`);
+
+const ruleBlock=`[Rule]\n${buildAppleTvRules().join("\n")}\n\n`;
+plugin=plugin.replace("[Rewrite]\n",ruleBlock+"[Rewrite]\n");
+plugin=injectAfterHeader(plugin,"[Rewrite]",`
+^https?:\\/\\/play-cdn\\.itunes\\.apple\\.com header https://play.itunes.apple.com
+^https?:\\/\\/play-edge-cdn\\.itunes\\.apple\\.com header https://play-edge.itunes.apple.com
+`);
+plugin=injectAfterHeader(plugin,"[Script]",`
+http-request ^https?:\\/\\/uts-api\\.itunes\\.apple\\.com\\/uts\\/(v1|v2|v3)\\/ script-path=${branchBase}/Scripts/AppleOne.iRingo.request.v344.js, requires-body=1, tag=AppleOne.iRingo.uts.request, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
+http-response ^https?:\\/\\/uts-api\\.itunes\\.apple\\.com\\/uts\\/(v1|v2|v3)\\/ script-path=${branchBase}/Scripts/AppleOne.iRingo.response.v344.js, requires-body=1, tag=AppleOne.iRingo.uts.response, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
+http-request ^https?:\\/\\/umc-tempo-api\\.apple\\.com\\/(v1|v2|v3)\\/ script-path=${branchBase}/Scripts/AppleOne.iRingo.request.v344.js, requires-body=1, tag=AppleOne.iRingo.umc.request, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
+http-request ^https?:\\/\\/(play|play-edge|play-edge-cdn|hls)\\.itunes\\.apple\\.com\\/WebObjects\\/(MZPlay|MZPlayLocal)\\.woa\\/hls\\/(subscription\\/)?playlist\\.m3u8 script-path=${branchBase}/src/apple-tv/master-request.js, tag=AppleOne.Master.Request, argument=[{AppleOneMasterRefresh}]
+`);
+
+plugin=plugin.replace("hostname = ","hostname = uts-api.itunes.apple.com, umc-tempo-api.apple.com, play-cdn.itunes.apple.com, ");
+fs.writeFileSync(path.join(root,"Loon/DualSubs.AppleOne.Candidate.plugin"),plugin);
+

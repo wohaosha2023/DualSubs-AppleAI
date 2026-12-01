@@ -1,0 +1,11 @@
+{
+  "name": "dualsubs-appleone-candidate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/config/build-candidate.mjs",
+    "test": "node --test Tests/*.test.mjs",
+    "check": "npm run build && npm test"
+  }
+}
+

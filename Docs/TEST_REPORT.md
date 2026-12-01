@@ -1,0 +1,40 @@
+# Test report
+
+Date: 2026-12-01 (Asia/Shanghai)  
+Device path: iPhone Mirroring on the user's Mac, same Wi-Fi, Loon enabled.
+
+## Baseline evidence
+
+| ID | Result | Evidence |
+|---|---|---|
+| R01 | Pass (play/subtitle menu) | V6.0.6 plus iRingo v3.4.4 played `12 Monkeys`; `dualsubs-translate` was present and selected. Protected video rendered black in Mirroring, so picture/subtitle text itself was not judged from the Mac window. |
+| R03 | Pass at baseline | Search entry produced the translated track in the subtitle language list. |
+| R13 Apple TV | Fail at baseline | `play-edge-cdn`/rewritten `play-edge` subtitle requests were DIRECT, but observed `vod-ap-aoc.tv.apple.com` media segments matched FINAL and used a proxy policy. |
+| QUIC control | Pass | The independent AppleAI QUIC fallback plugin showed `资源未启用`; `play-edge.itunes.apple.com` QUIC traffic remained DIRECT. |
+
+The request detail showed iRingo's exact rewrite from
+`play-edge-cdn.itunes.apple.com` to `play-edge.itunes.apple.com`. The script
+task list for the playback interval contained iRingo UTS work but no fresh
+DualSubs Master task at its top, consistent with a player-cache/reuse path.
+This does not prove that UTS contains a playable URL, and the candidate does
+not rewrite UTS response bodies for that purpose.
+
+## Automated candidate tests
+
+Command: `node src/config/build-candidate.mjs && node --test Tests/*.test.mjs`
+
+- 5 tests passed, 0 failed.
+- 259 virtual windows and 262 total subtitle segments preserved.
+- Total duration remained 7808.487 seconds and three discontinuities remained.
+- A cue spanning a 30-second boundary was selected by both adjacent windows.
+- Partial numbered AI output and validated JSON output were retained.
+- Formal V6.0.6 files were byte-unmodified by this branch.
+- No API key-shaped value was present in the candidate.
+
+## Pending real-device candidate matrix
+
+R02, R04–R12, Fitness+ R12, the four-service portion of R13, DNS R14, optional
+F1 R15, and final rollback R16 require enabling the candidate in Loon. That is
+a VPN configuration change and is intentionally pending explicit action-time
+confirmation. The formal subscription has not been overwritten.
+
