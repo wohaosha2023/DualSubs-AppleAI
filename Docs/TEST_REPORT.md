@@ -111,3 +111,7 @@ verification remain open.
   pausing and resuming from 38:57. This establishes sampled AI coverage and
   playback rendering. It does not establish coverage for the entire film.
 
+
+## 2026-12-04 integration status
+
+The historical iPhone results above describe V6.1.0. V6.1.1 separates DIRECT rules, uses main script URLs and adds JSON parser regression assertions. No new iPhone playback, DNS A/B or all-DIRECT acceptance is claimed by this integration. The formal V6.0.6 entry is preserved. Home resume/cold-start failures remain open.
