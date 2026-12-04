@@ -1,1 +1,23 @@
 # DualSubs-AppleAI
+
+## 当前版本
+
+- 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
+  `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
+- 合并候选版 V6.1.1（iRingo TV + DualSubs，测试入口）：
+  `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
+- 独立直连规则（远程规则，策略 DIRECT）：
+  `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/AppleOne.Direct.list`
+- [DNS 优化](DNS/README.md) 与 [测试记录](DNS/Benchmark.md)：独立于插件，尚未选定最优 DNS。
+
+候选版启用时，停用旧 iRingo TV、V6.0.6 和 QUIC 实验插件，保留原设置。断点续播字幕轨道消失、暂停续播及四项服务完整直连仍待验收；不覆盖固定正式入口。需直连时独立启用规则订阅，不自动改变 DNS。Apple News+ / iCloud+ 不纳入优化。参见 [测试报告](Docs/TEST_REPORT.md)、[变更日志](Docs/CHANGELOG.md)、[规则说明](Rules/README.md)。
+
+## 开发
+
+Node.js 20+：
+
+```sh
+npm run check
+```
+
+构建器仅生成候选插件与对应脚本，不覆盖正式入口。候选插件内部脚本指向 main，避免依赖开发分支。保持第三方许可和原始文件。
