@@ -115,3 +115,5 @@ verification remain open.
 ## 2026-12-04 integration status
 
 The historical iPhone results above describe V6.1.0. V6.1.1 separates DIRECT rules, uses main script URLs and adds JSON parser regression assertions. No new iPhone playback, DNS A/B or all-DIRECT acceptance is claimed by this integration. The formal V6.0.6 entry is preserved. Home resume/cold-start failures remain open.
+
+Integration verification: executed all 11 regression test cases in a JavaScript harness with an in-memory filesystem and mocked timers; 11 passed. Re-executed the build logic using repository inputs and compared all four generated artifacts byte-for-byte; all matched. This was not a native Node CLI or Loon/iPhone run.
