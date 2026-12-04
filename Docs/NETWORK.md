@@ -18,7 +18,9 @@ News+ and iCloud+ were not changed or tested.
   `stats.gc.apple.com` used FINAL/the US proxy; QUIC was blocked and TCP fell
   back through that proxy. `apptrailers.itunes.apple.com` was already DIRECT.
 
-## Candidate Apple One rules
+## Candidate Apple One rules (historical V6.1.0)
+
+**V6.1.1 integration:** the candidate no longer includes DIRECT rules. Use `Rules/AppleOne.Direct.list` as a separate remote rule subscription with DIRECT; it adds the observed Music API and Arcade init host. DNS remains independent. The observations below describe the older candidate, not newly verified coverage.
 
 The generated candidate uses exact `DOMAIN` rules for UTS, tempo, play, and
 HLS hosts plus the service-specific `DOMAIN-SUFFIX,tv.apple.com,DIRECT`. Exact
