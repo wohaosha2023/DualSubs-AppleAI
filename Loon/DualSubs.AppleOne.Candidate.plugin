@@ -1,13 +1,13 @@
-#!name = Apple One Unified V6.1.0 Candidate
-#!desc = 候选版：整合 iRingo v3.4.4、Apple TV/Fitness 字幕与精确 DIRECT；停用即可回滚 V6.0.6。\n流媒体平台字幕增强及双语模块\n如需恢复TV完整支持\n请配合“ iRingo: 📺 TV”使用\nAI 模式仅用于 Apple 服务，字幕文本发送至硅基流动。
+#!name = Apple One Unified V6.1.1 Candidate
+#!desc = 整合 iRingo TV v3.4.4 与 DualSubs AppleAI；网络直连和 DNS 独立配置；续播修复仍为实验。仅启用本字幕插件，不同时启用旧 iRingo TV 或 V6.0.6。\n字幕文本在 AI 模式发送至硅基流动，启用 Google 补译时发送未翻译文本至 Google。
 #!openUrl = https://dualsubs.github.io/preferences/
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://DualSubs.github.io/guide/universal
 #!icon = https://github.com/DualSubs/Universal/raw/main/src/assets/icon_rounded.png
 #!tag = 🍿️ DualSubs
 #!system = iOS,iPadOS,macOS,tvOS
-#!date = 2026-11-03 07:41:05
-#!version = 6.1.0-candidate
+#!date = 2026-12-04
+#!version = 6.1.1-candidate
 #!system_version = 15
 
 [Argument]
@@ -16,8 +16,8 @@ iRingoWorkaroundSSLPinning = switch,true,tag=[iRingo] 播放域名兼容,desc=�
 iRingoLogLevel = select,"WARN","OFF","ERROR","INFO","DEBUG","ALL",tag=[iRingo] 日志等级,desc=与 DualSubs LogLevel 分离；旧持久化值仍作为回退。
 AppleOneMasterRefresh = switch,false,tag=[实验] 续播 Master 条件缓存刷新,desc=默认关闭；仅移除 Master 请求的 ETag/Last-Modified 条件并请求 no-cache，不改 URL、DRM 或授权。
 AppleAIV6GoogleFallback = switch,true,tag=[AppleAI] 电影 Google 补译,desc=电影 AI 分片漏翻或收到整片字幕时发送字幕文本至 Google 保底。关闭后仅使用 AI，失败保留英文。
-AppleAIV6Split = switch,false,tag=[AppleAI] 电影字幕重新分片（实验）,desc=仅电影 AI 模式生效；按 30 秒窗口翻译。关闭恢复 V5.7 电影处理方式。
-AppleAIMovieMode = select,"Google","AI",tag=[AppleAI] 电影翻译引擎,desc=仅在全局 AI 模式下生效。Google 为原版服务商翻译对照（默认）；AI 为限时 AI 翻译，失败保留英文。Fitness+ 不受影响。
+AppleAIV6Split = switch,false,tag=[AppleAI] 电影字幕重新分片（实验）,desc=仅电影 AI 模式生效；按 30 秒窗口翻译。关闭使用整轨电影翻译；大字幕可由 Google 保底。
+AppleAIMovieMode = select,"Google","AI",tag=[AppleAI] 电影翻译引擎,desc=仅在全局 AI 模式下生效。Google 为原版服务商翻译对照（默认）；AI 优先；开启 Google 补译时可回退 Google，失败仍保留英文。Fitness+ 不受影响。
 AppleAIRoute = input,"DIRECT",tag=[AppleAI] API 网络策略,desc=DIRECT 直连；Current 使用当前路由；也可填写 Loon 策略组或节点名。
 AppleAIMode = select,"Probe","AI","Google","API-Test","Chat-Test",tag=[AppleAI] 运行模式,desc=Probe 拦截；AI 翻译；Google 原版；API-Test 模型列表；Chat-Test 单句生成。
 AppleAIKey = input,"",tag=[AppleAI] 硅基流动 API Key,desc=仅在 Loon 本地填写，不要上传或分享密钥。
@@ -31,20 +31,6 @@ ShowOnly = switch,false,tag=[翻译器] 只显示翻译字幕,desc=是否仅显�
 Storage = select,"PersistentStore","Argument","database",tag=[储存] 配置类型,desc=默认优先使用设置面板或 BoxJS 保存的配置，其次使用插件配置，最后使用脚本默认配置。
 LogLevel = select,"WARN","OFF","ERROR","INFO","DEBUG","ALL",tag=[调试] 日志等级,desc=选择脚本日志的输出等级，低于所选等级的日志将全部输出。
 
-[Rule]
-DOMAIN,uts-api.itunes.apple.com,DIRECT
-DOMAIN,umc-tempo-api.apple.com,DIRECT
-DOMAIN,play.itunes.apple.com,DIRECT
-DOMAIN,play-cdn.itunes.apple.com,DIRECT
-DOMAIN,play-edge.itunes.apple.com,DIRECT
-DOMAIN,play-edge-cdn.itunes.apple.com,DIRECT
-DOMAIN,hls.itunes.apple.com,DIRECT
-DOMAIN,hls-svod.itunes.apple.com,DIRECT
-DOMAIN,amp-api.fitness.apple.com,DIRECT
-DOMAIN,profile.gc.apple.com,DIRECT
-DOMAIN,stats.gc.apple.com,DIRECT
-DOMAIN-SUFFIX,tv.apple.com,DIRECT
-
 [Rewrite]
 ^https?:\/\/play-cdn\.itunes\.apple\.com header https://play.itunes.apple.com
 ^https?:\/\/play-edge-cdn\.itunes\.apple\.com header https://play-edge.itunes.apple.com
@@ -55,25 +41,25 @@ response if ${url} ~= /^https:\/\/dualsubs\.github\.io\/api\/External(?:\?.*)?$/
 response if ${url} ~= /^https:\/\/dualsubs\.github\.io\/api\/API_Translate(?:\?.*)?$/i then response.body.mock_file("json", "https://github.com/DualSubs/Universal/releases/download/v1.8.3/DualSubs.API.Translate.PreferencePanes.json", 200) | response.header.add(["X-PreferencePanes-Version", "Cache-Control"], ["1.8.3", "no-store"])
 
 [Script]
-http-request ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleOne.iRingo.request.v344.js, requires-body=1, tag=AppleOne.iRingo.uts.request, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
-http-response ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleOne.iRingo.response.v344.js, requires-body=1, tag=AppleOne.iRingo.uts.response, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
-http-request ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/ script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleOne.iRingo.request.v344.js, requires-body=1, tag=AppleOne.iRingo.umc.request, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
-http-request ^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/(subscription\/)?playlist\.m3u8 script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/src/apple-tv/master-request.js, tag=AppleOne.Master.Request, argument=[{AppleOneMasterRefresh}]
-request if ${url} ~= /^https:\/\/vod-[a-z0-9-]+-(?:aoc|svod|amt)\.tv\.apple\.com\/appleai-v6\/[a-f0-9]{16}\/\d{1,4}\.webvtt(?:\?.*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleAI.Movie.Window.v610.js", {${AppleAIMode}, ${AppleAIMovieMode}, ${AppleAIKey}, ${AppleAIModel}, ${AppleAIRoute}, ${Position}, ${ShowOnly}, ${Languages[1]}, ${AppleAIV6GoogleFallback}}) with timeout=12, tag="AppleAI.V6.Movie.Window"
-response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles(_V\d)?\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleAI.Movie.Window.v610.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
-response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleAI.Movie.Window.v610.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
-response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/AppleAI.Movie.Window.v610.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
+http-request ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleOne.iRingo.request.v344.js, requires-body=1, tag=AppleOne.iRingo.uts.request, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
+http-response ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleOne.iRingo.response.v344.js, requires-body=1, tag=AppleOne.iRingo.uts.response, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
+http-request ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/ script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleOne.iRingo.request.v344.js, requires-body=1, tag=AppleOne.iRingo.umc.request, argument=[{iRingoThirdParty},{iRingoWorkaroundSSLPinning},{iRingoLogLevel}]
+http-request ^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/(subscription\/)?playlist\.m3u8 script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/src/apple-tv/master-request.js, tag=AppleOne.Master.Request, argument=[{AppleOneMasterRefresh}]
+request if ${url} ~= /^https:\/\/vod-[a-z0-9-]+-(?:aoc|svod|amt)\.tv\.apple\.com\/appleai-v6\/[a-f0-9]{16}\/\d{1,4}\.webvtt(?:\?.*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v610.js", {${AppleAIMode}, ${AppleAIMovieMode}, ${AppleAIKey}, ${AppleAIModel}, ${AppleAIRoute}, ${Position}, ${ShowOnly}, ${Languages[1]}, ${AppleAIV6GoogleFallback}}) with timeout=12, tag="AppleAI.V6.Movie.Window"
+response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles(_V\d)?\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v610.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
+response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v610.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
+response if ${AppleAIMode} == "AI" && ${AppleAIMovieMode} == "AI" && ${AppleAIV6Split} == true && ${response.status} == 200 && ${url} ~= /^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype=Translate(?:&|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/AppleAI.Movie.Window.v610.js") with requires_body=true, timeout=15, tag="AppleAI.V6.Movie.Playlist"
 http-request ^https:\/\/dualsubs\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$ requires-body=1, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js, tag=PreferencePanes.API
 http-response ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/playlist\.m3u8 requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV.M3U8.Master.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles(_V\d)?\.m3u8\?(.*)subtype= requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV.M3U8.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=(Official|External) requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Composite.Subtitles.response.bundle.js, tag=🍿️ DualSubs.TV.Composite.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
-http-response ^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate requires-body=1, script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/Translate.AppleOne.Movie.v610.bundle.js, tag=🍿️ DualSubs.TV.Translate.Subtitles.response, timeout=35, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel},{AppleAIMode},{AppleAIKey},{AppleAIModel},{AppleAIRoute},{AppleAIMovieMode},{AppleAIV6GoogleFallback}]
+http-response ^https?:\/\/vod-(.+)-amt\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate requires-body=1, script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Translate.AppleOne.Movie.v610.bundle.js, tag=🍿️ DualSubs.TV.Translate.Subtitles.response, timeout=35, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel},{AppleAIMode},{AppleAIKey},{AppleAIModel},{AppleAIRoute},{AppleAIMovieMode},{AppleAIV6GoogleFallback}]
 
 http-response ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/playlist\.m3u8 requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV+.M3U8.Master.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/(play|play-edge|play-edge-cdn|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype= requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV+.M3U8.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype= requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.TV+.M3U8.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=(Official|External) requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Composite.Subtitles.response.bundle.js, tag=🍿️ DualSubs.TV+.Composite.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
-http-response ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate requires-body=1, script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/refs/heads/codex/feature-appleone-unified/Scripts/Translate.AppleOne.Movie.v610.bundle.js, tag=🍿️ DualSubs.TV+.Translate.Subtitles.response, timeout=35, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel},{AppleAIMode},{AppleAIKey},{AppleAIModel},{AppleAIRoute},{AppleAIMovieMode},{AppleAIV6GoogleFallback}]
+http-response ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate requires-body=1, script-path=https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Translate.AppleOne.Movie.v610.bundle.js, tag=🍿️ DualSubs.TV+.Translate.Subtitles.response, timeout=35, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel},{AppleAIMode},{AppleAIKey},{AppleAIModel},{AppleAIRoute},{AppleAIMovieMode},{AppleAIV6GoogleFallback}]
 
 http-response ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/workout\/playlist\.m3u8 requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.Fitness.M3U8.Master.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
 http-response ^https?:\/\/(hls|hls-svod)\.itunes\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8 requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.3/Manifest.response.bundle.js, tag=🍿️ DualSubs.Fitness.M3U8.Subtitles.response, argument=[{Types},{Languages[0]},{Languages[1]},{Position},{Vendor},{ShowOnly},{Storage},{LogLevel}]
