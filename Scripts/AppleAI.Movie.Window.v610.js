@@ -122,7 +122,10 @@ function aa64ParseAI(choice,items,target){
   // Some otherwise-valid model responses use a JSON array/object despite the
   // numbered-line instruction. Accept only bounded scalar strings and run the
   // same language/content validation used by the legacy parser.
-  if(/^[\[{]/.test(text)){
+  // Reject malformed JSON rather than rendering it as an unnumbered translation.
+  // Numbered lines such as [1] text are not JSON responses.
+  if(/^[\[{]/.test(text)&&!/^\[\d+\]\s*[^\s,\]}]/.test(text)){
+    if(choice.finish_reason==="length")return new Map();
     try{
       const parsed=JSON.parse(text);
       const map=new Map();
@@ -134,8 +137,8 @@ function aa64ParseAI(choice,items,target){
       for(const [i,value] of entries){
         if(i<items.length&&aa64Valid(value,items[i].text,target))map.set(i,value.trim());
       }
-      if(map.size)return map;
-    }catch(_){/* Continue with the numbered-line parser. */}
+      return map;
+    }catch(_){return new Map();}
   }
   const rows=text.split(/\r?\n/).filter(x=>x.trim()),truncated=choice.finish_reason==="length";
   if(truncated)rows.pop();
