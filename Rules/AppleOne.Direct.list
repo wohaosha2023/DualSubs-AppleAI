@@ -1,0 +1,21 @@
+# Apple One DIRECT | v0.1.0 | 2026-12-04
+# Import as a remote RULE SET; select DIRECT in the client.
+# Observed endpoints; coverage is provisional, not an all-DIRECT certification.
+# Apple TV / Fitness+ playback and catalogue
+DOMAIN,uts-api.itunes.apple.com
+DOMAIN,umc-tempo-api.apple.com
+DOMAIN,play.itunes.apple.com
+DOMAIN,play-cdn.itunes.apple.com
+DOMAIN,play-edge.itunes.apple.com
+DOMAIN,play-edge-cdn.itunes.apple.com
+DOMAIN,hls.itunes.apple.com
+DOMAIN,hls-svod.itunes.apple.com
+DOMAIN-SUFFIX,tv.apple.com
+DOMAIN,amp-api.fitness.apple.com
+# Apple Music API (audio CDN coverage pending)
+DOMAIN,amp-api.music.apple.com
+# Apple Arcade / shared Game Center endpoints (may also affect non-Arcade games)
+DOMAIN,profile.gc.apple.com
+DOMAIN,stats.gc.apple.com
+DOMAIN,init.gc.apple.com
+# No Apple News+, iCloud+, blanket apple.com/itunes.apple.com, DNS, MITM or QUIC rules.
