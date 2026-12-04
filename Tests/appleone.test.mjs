@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { buildAppleTvRules } from "../src/network/apple-direct.mjs";
 
-const root=path.resolve(import.meta.dirname,"..");
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 globalThis.__APPLEONE_TEST__=true;
 await import("../Scripts/AppleAI.Movie.Window.v610.js");
 const windowing=globalThis.__APPLEONE_EXPORTS__;
@@ -23,6 +24,9 @@ test("AI parser retains partial numbered output and accepts validated JSON",()=>
   assert.deepEqual([...sparse],[[1,"再见"]]);
   const short=windowing.aa64ParseAI({message:{content:'["再见"]'},finish_reason:"stop"},items,"ZH");
   assert.equal(short.size,0);
+  assert.equal(windowing.aa64ParseAI({message:{content:'["你好'},finish_reason:"stop"},[items[0]],"ZH").size,0);
+  assert.equal(windowing.aa64ParseAI({message:{content:'["你好"]'},finish_reason:"length"},[items[0]],"ZH").size,0);
+  assert.equal(windowing.aa64ParseAI({message:{content:"[1] 你好"},finish_reason:"stop"},[items[0]],"ZH").get(0),"你好");
 });
 
 test("VTT parser preserves cross-window cues",()=>{
@@ -54,6 +58,8 @@ test("DIRECT rules stay scoped and include observed Apple service hosts",()=>{
   assert.ok(rules.includes("DOMAIN,amp-api.fitness.apple.com,DIRECT"));
   assert.ok(rules.includes("DOMAIN,profile.gc.apple.com,DIRECT"));
   assert.ok(rules.includes("DOMAIN,stats.gc.apple.com,DIRECT"));
+  assert.ok(rules.includes("DOMAIN,amp-api.music.apple.com,DIRECT"));
+  assert.ok(rules.includes("DOMAIN,init.gc.apple.com,DIRECT"));
   assert.equal(rules.some(r=>r.includes("DOMAIN-SUFFIX,apple.com")),false);
   assert.equal(rules.some(r=>r.includes("DOMAIN-SUFFIX,gc.apple.com")),false);
   assert.equal(rules.some(r=>r.includes("icloud.com")),false);
@@ -66,6 +72,12 @@ test("candidate preserves formal plugin and secret placeholders",()=>{
   assert.match(candidate,/AppleAIKey = input,""/);
   assert.doesNotMatch(candidate,/sk-[A-Za-z0-9_-]{8,}/);
   assert.match(candidate,/AppleOneMasterRefresh = switch,false/);
+  assert.match(candidate,/#!version = 6\.1\.1-candidate/);
+  assert.doesNotMatch(candidate,/^\[Rule\]$/m);
+  assert.doesNotMatch(candidate,/^DOMAIN(?:-SUFFIX)?,[^\n]+,DIRECT$/m);
+  assert.doesNotMatch(candidate,/refs\/heads\/codex\//);
+  assert.doesNotMatch(candidate,/如需恢复TV完整支持/);
+  for(const match of candidate.matchAll(/https:\/\/raw\.githubusercontent\.com\/wohaosha2023\/DualSubs-AppleAI\/main\/([^\s",)]+)/g))assert.ok(fs.existsSync(path.join(root,match[1])),match[1]);
   assert.doesNotMatch(candidate,/hostname = [^\n]*play\.itunes\.apple\.com/);
   assert.doesNotMatch(candidate,/hostname = [^\n]*play-edge\.itunes\.apple\.com/);
 });
