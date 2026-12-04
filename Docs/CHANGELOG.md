@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.1.1-candidate — 2026-12-04
+
+- Integrate the Codex candidate into main; preserve the formal 6.0.6 subscription and rollback path.
+- Remove embedded Apple One DIRECT rules; use `Rules/AppleOne.Direct.list` independently. DNS remains separate, and News+/iCloud+ are out of scope.
+- Point generated script URLs to main; correct plugin metadata and descriptions.
+- Guard missing legacy fallback arguments and reject malformed/truncated JSON translations without affecting valid numbered output.
+- Preserve MITM scope and default-off Master refresh. Resume-track loss and full device/network acceptance remain open.
+
 ## 6.1.0-candidate — 2026-12-01
 
 - Added a separate `DualSubs.AppleOne.Candidate.plugin`; the formal
