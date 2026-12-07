@@ -65,3 +65,13 @@ https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/WeCha
 ```
 
 不包含全量 qq.com 或腾讯 IP 段；qpic.cn 和 qlogo.cn 可能影响其他腾讯应用。域名规则无法覆盖所有仅以 IP 连接的流量。规则本身不改变 DNS、MITM、QUIC 或全局策略。参考 [Loon 规则说明](https://nsloon.app/docs/Rule/)。尚无真机验证，加载圈问题不保证修复。详见 [微信 DNS 与长连接排查](../DNS/WeChat.md)。关闭该订阅即可回滚。
+
+## 哔哩哔哩空降助手直连规则（v0.1.0）
+
+[BilibiliSponsorBlock.Direct.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/BilibiliSponsorBlock.Direct.list)：仅匹配应用设置中显示的默认服务器 `bsb.prts.cc` 和备用服务器 `bsb.mugendaimewtype.com`，不影响整个父域名或其他 Bilibili 流量。
+
+```ini
+https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/BilibiliSponsorBlock.Direct.list,policy=DIRECT,tag=BilibiliSponsorBlock DIRECT,enabled=true
+```
+
+导入后在空降助手中使用“检查连接”，并核对 Loon 请求记录的实际策略。若本地或插件规则先命中，需检查冲突。尚未进行真机连接验证，不更改 DNS 或其他规则。

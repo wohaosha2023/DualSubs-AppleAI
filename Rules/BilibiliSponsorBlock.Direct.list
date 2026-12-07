@@ -1,0 +1,5 @@
+# BilibiliSponsorBlock DIRECT | v0.1.0 | 2026-12-07
+# Exact hosts from the app's primary and fallback server settings.
+# Import as a remote RULE SET; select DIRECT in Loon.
+DOMAIN,bsb.prts.cc
+DOMAIN,bsb.mugendaimewtype.com
