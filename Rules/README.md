@@ -29,3 +29,29 @@ https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/Apple
 ## Codex 合并要求
 
 后续候选插件应移除为 Apple One 网络加速而新增的 DIRECT 规则，由本规则订阅统一维护；保留字幕功能必要的脚本、MITM、上游兼容逻辑。不得因此改变正式字幕订阅地址或清除原有设置。main 分支的 V6.1.1 候选版已完成内置 DIRECT 规则迁移；启用独立规则测试时须确认实际命中来源。旧 Codex 开发分支作为历史版本保留。
+
+## Google 系列与 GitHub 分流规则（v0.1.0）
+
+以下为独立远程规则，两列格式，不内置策略。默认建议选择已有代理策略组，不要求特定节点名称。
+
+| 规则 | 范围 | 订阅 |
+| --- | --- | --- |
+| Google | 综合 Google 服务，含 AI 和 YouTube | [Google.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/Google.list) |
+| Google AI | Gemini、AI Studio、NotebookLM、Labs、Vertex AI 等专属域名 | [GoogleAI.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GoogleAI.list) |
+| YouTube | 视频、音乐、嵌入及媒体 CDN | [YouTube.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/YouTube.list) |
+| GitHub | 网站、API、Raw、Release、Git、LFS、Actions、Packages、Pages、Copilot | [GitHub.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GitHub.list) |
+
+将下列行添加至现有 `[Remote Rule]`，将 PROXY 替换为实际策略名称。Google AI 和 YouTube 如需单独策略，置于 Google 前；无需独立分流时只导入 Google 和 GitHub 即可。
+
+```ini
+https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GoogleAI.list,policy=PROXY,tag=Google AI,enabled=true
+https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/YouTube.list,policy=PROXY,tag=YouTube,enabled=true
+https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/Google.list,policy=PROXY,tag=Google,enabled=true
+https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GitHub.list,policy=PROXY,tag=GitHub,enabled=true
+```
+
+注意：Google 账号登录、共享 API 和静态资源可能仍命中综合 Google；AI 与普通 Google 如需登录稳定，建议使用同一地区出口。域名级规则无法完全区分共享主机。综合 Google 涵盖共享托管服务和广告相关域名；如有独立广告拦截、DNS 或直连规则，保留其优先级并检查实际命中。GitHub Pages 和 Google 托管平台可能包含第三方站点。未加入宽泛 AWS/Azure 后缀、IP 段、MITM、DNS 或 QUIC 规则。Google 地区域名不是完整目录，GitHub 企业自定义域名和动态第三方存储端点需按实际流量补充。
+
+验证：检查 Gemini、NotebookLM、YouTube 视频、GitHub Raw/Release 下载的请求日志和实际策略；初始规则仅作静态检查，尚未在 Loon 真机验收。停用对应远程规则即可回滚。若本地规则或插件规则先命中，需单独检查冲突。
+
+参考：[Loon 配置示例](https://nsloon.app/docs/Loon/config-example/)、[Google Workspace 防火墙设置](https://knowledge.workspace.google.com/admin/security/firewall-and-proxy-settings)、[Gemini 防火墙设置](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)、[GitHub Copilot allowlist](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)。

@@ -1,0 +1,16 @@
+# YouTube | v0.1.0 | 2026-12-07
+# YouTube / Music / video CDN / embeds / API
+DOMAIN-SUFFIX,youtube.com
+DOMAIN-SUFFIX,youtube-nocookie.com
+DOMAIN-SUFFIX,youtu.be
+DOMAIN-SUFFIX,youtube.googleapis.com
+DOMAIN-SUFFIX,youtubei.googleapis.com
+DOMAIN-SUFFIX,googlevideo.com
+DOMAIN-SUFFIX,ytimg.com
+DOMAIN-SUFFIX,ggpht.com
+DOMAIN-SUFFIX,youtubeeducation.com
+DOMAIN-SUFFIX,youtubekids.com
+DOMAIN-SUFFIX,youtube.tv
+DOMAIN-SUFFIX,withyoutube.com
+DOMAIN,ytimg.l.google.com
+DOMAIN,youtube.l.google.com
