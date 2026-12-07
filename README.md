@@ -9,6 +9,7 @@
 - 独立直连规则（远程规则，策略 DIRECT）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/AppleOne.Direct.list`
 - Google / Google AI / YouTube / GitHub 独立远程规则（代理策略）：[Google](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/Google.list) · [Google AI](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GoogleAI.list) · [YouTube](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/YouTube.list) · [GitHub](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GitHub.list)，详见 [规则说明](Rules/README.md)。
+- 微信独立直连规则（实验版，策略 DIRECT）：[WeChat.Direct.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/WeChat.Direct.list)；[消息加载与 DNS 排查](DNS/WeChat.md)。
 - [DNS 优化](DNS/README.md) 与 [测试记录](DNS/Benchmark.md)：独立于插件，尚未选定最优 DNS。
 
 候选版启用时，停用旧 iRingo TV、V6.0.6 和 QUIC 实验插件，保留原设置。断点续播字幕轨道消失、暂停续播及四项服务完整直连仍待验收；不覆盖固定正式入口。需直连时独立启用规则订阅，不自动改变 DNS。Apple News+ / iCloud+ 不纳入优化。参见 [测试报告](Docs/TEST_REPORT.md)、[变更日志](Docs/CHANGELOG.md)、[规则说明](Rules/README.md)。

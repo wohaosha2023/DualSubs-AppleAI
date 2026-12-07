@@ -1,0 +1,18 @@
+# WeChat DIRECT | v0.1.0 | 2026-12-07
+# Remote RULE SET; assign DIRECT in Loon.
+# Login, messaging, short/long connections and application DNS endpoints
+DOMAIN-SUFFIX,weixin.qq.com
+DOMAIN-SUFFIX,weixin.qq.com.cn
+DOMAIN-SUFFIX,wechat.com
+DOMAIN,wx.qq.com
+DOMAIN,wx2.qq.com
+DOMAIN,wx8.qq.com
+# Mini programs, payments and shared image/avatar CDN
+DOMAIN-SUFFIX,servicewechat.com
+DOMAIN-SUFFIX,wechatpay.com
+DOMAIN-SUFFIX,qpic.cn
+DOMAIN-SUFFIX,qlogo.cn
+# dns.weixin.qq.com, long.weixin.qq.com and short.weixin.qq.com
+# are already covered by weixin.qq.com; no duplicate exact rules.
+# qpic.cn and qlogo.cn may also serve other Tencent apps.
+# No blanket qq.com, IP ranges, DNS overrides, MITM or QUIC rules.

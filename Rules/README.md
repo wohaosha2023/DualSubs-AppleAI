@@ -55,3 +55,13 @@ https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/GitHu
 验证：检查 Gemini、NotebookLM、YouTube 视频、GitHub Raw/Release 下载的请求日志和实际策略；初始规则仅作静态检查，尚未在 Loon 真机验收。停用对应远程规则即可回滚。若本地规则或插件规则先命中，需单独检查冲突。
 
 参考：[Loon 配置示例](https://nsloon.app/docs/Loon/config-example/)、[Google Workspace 防火墙设置](https://knowledge.workspace.google.com/admin/security/firewall-and-proxy-settings)、[Gemini 防火墙设置](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)、[GitHub Copilot allowlist](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)。
+
+## 微信独立直连规则（v0.1.0，实验版）
+
+[WeChat.Direct.list](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/WeChat.Direct.list)：微信消息、登录、长短连接相关域名、小程序及共享图片 CDN。导入远程规则，策略 DIRECT，启用并置于可能冲突的通用规则之前；检查本地及插件规则的实际优先级。
+
+```ini
+https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/WeChat.Direct.list,policy=DIRECT,tag=WeChat DIRECT,enabled=true
+```
+
+不包含全量 qq.com 或腾讯 IP 段；qpic.cn 和 qlogo.cn 可能影响其他腾讯应用。域名规则无法覆盖所有仅以 IP 连接的流量。规则本身不改变 DNS、MITM、QUIC 或全局策略。参考 [Loon 规则说明](https://nsloon.app/docs/Rule/)。尚无真机验证，加载圈问题不保证修复。详见 [微信 DNS 与长连接排查](../DNS/WeChat.md)。关闭该订阅即可回滚。
