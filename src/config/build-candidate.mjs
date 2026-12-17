@@ -64,5 +64,9 @@ http-request ^https?:\\/\\/(play|play-edge|play-edge-cdn|hls)\\.itunes\\.apple\\
 `);
 
 plugin=plugin.replace("hostname = ","hostname = uts-api.itunes.apple.com, umc-tempo-api.apple.com, play-cdn.itunes.apple.com, ");
-fs.writeFileSync(path.join(root,"Loon/DualSubs.AppleOne.Candidate.plugin"),plugin);
+const {debugSources,instrument,patchPlugin}=await import("./build-debug.mjs");
+const debugHelper=fs.readFileSync(path.join(root,"src/debug/remote.js"),"utf8");
+fs.mkdirSync(path.join(root,"Scripts/Debug"),{recursive:true});
+for(const [source,name] of Object.entries(debugSources))fs.writeFileSync(path.join(root,"Scripts/Debug",name+".js"),instrument(fs.readFileSync(path.join(root,source),"utf8"),name,debugHelper));
+fs.writeFileSync(path.join(root,"Loon/DualSubs.AppleOne.Candidate.plugin"),patchPlugin(plugin));
 
