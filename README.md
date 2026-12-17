@@ -15,6 +15,10 @@
 
 候选版启用时，停用旧 iRingo TV、V6.0.6 和 QUIC 实验插件，保留原设置。断点续播字幕轨道消失、暂停续播及四项服务完整直连仍待验收；不覆盖固定正式入口。需直连时独立启用规则订阅，不自动改变 DNS。Apple News+ / iCloud+ 不纳入优化。参见 [测试报告](Docs/TEST_REPORT.md)、[变更日志](Docs/CHANGELOG.md)、[规则说明](Rules/README.md)。
 
+## GitHub 自动调试日志
+
+候选版支持在 Loon 中开启远程诊断，仅写入独立私有 GitHub 仓库，不新增本地日志缓存。配置、采集范围与限制见 [远程调试说明](Docs/REMOTE_DEBUG.md)。
+
 ## 开发
 
 Node.js 20+：
