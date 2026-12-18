@@ -1,6 +1,6 @@
-# Fitness+ V2.0.1 独立字幕通道（控制入口兼容修复）
+# Fitness+ V2.0.1 独立字幕通道（已停止默认发布的历史实验）
 
-现有订阅地址不变：`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`。
+V2.0.1 实机反馈仍然只有英文且卡顿，因此主订阅已回退至原 V1.0.0 实现（V2.0.2 订阅版本号）。以下描述仅为历史。主订阅地址：`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`。
 
 ## V2.0.1 修复
 

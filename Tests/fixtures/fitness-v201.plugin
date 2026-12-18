@@ -1,0 +1,36 @@
+#!name = Fitness+ AI 中文字幕（独立字幕通道）
+#!desc = 实验性独立字幕通道：仅改写 Fitness 播放控制入口的原生英文字幕 URI，已观察的音视频 CDN hls-svod 不参与 MITM；hls 域仅匹配 Fitness 控制脚本，但可能承载其他媒体。字幕取流失败回原始英文；AI 把字幕文本发送至硅基流动。可直接上传脱敏诊断，无缓存。若控制入口未命中则不翻译。
+#!homepage = https://github.com/wohaosha2023/DualSubs-AppleAI
+#!tag = Fitness+
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!version = 2.0.1-fitness
+
+[Argument]
+AppleAIKey = input,"",tag=[AI] 硅基流动 API Key,desc=仅在 Loon 本地填写；请勿分享或提交。
+AppleAIModel = input,"Qwen/Qwen3-8B",tag=[AI] 模型 ID,desc=选择可用的低延迟模型。
+AppleAIRoute = input,"DIRECT",tag=[AI] API 网络策略,desc=DIRECT 直连；Current 当前路由；或指定策略组。
+AppleOneSourceRoute = input,"Current",tag=[字幕] Apple 原生字幕取流策略,desc=Current 当前路由；DIRECT 直连；也可指定策略组。
+Languages[1] = select,"ZH","ZH-HANS","ZH-HANT","ZH-HK","ZH-TW",tag=[字幕] 中文语言,desc=设置 AI 翻译语言。
+Position = select,"Reverse","Forward",tag=[字幕] 英文位置,desc=Reverse 中文在上；Forward 中文在下。
+ShowOnly = switch,false,tag=[字幕] 只显示中文,desc=翻译失败仍显示英文。
+AppleOneDebugUpload = switch,false,tag=[调试] 自动上传 GitHub,desc=仅上传脱敏信息至私有日志仓库；失败直接丢弃。
+AppleOneDebugRepo = input,"wohaosha2023/DualSubs-AppleAI-Logs",tag=[调试] 私有日志仓库,desc=owner/repo。
+AppleOneDebugToken = input,"",tag=[调试] GitHub Fine-grained Token,desc=仅授予日志仓库 Contents 读写权限；不要分享。
+AppleOneDeepTrace = switch,false,tag=[调试] 独立 CDN 探测,desc=默认关闭；只在定时或网络变化执行独立探测，不拦截媒体。
+
+[Host]
+fitness-subtitles.invalid = 192.0.2.1
+
+[Rule]
+DOMAIN,fitness-subtitles.invalid,DIRECT
+
+[Script]
+generic then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v201/self-test.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness GitHub 上传自检", timeout=20
+response if ${request.method} == "GET" && ${url} ~= /^https?:\/\/(?:play(?:-edge)?(?:-cdn)?|hls)\.itunes\.apple\.com\/WebObjects\/(?:MZPlay|MZPlayLocal)\.woa\/hls\/workout\/playlist\.m3u8(?:[?#].*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v201/master.js", {${AppleOneSourceRoute}, ${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 控制入口字幕轨道分流", timeout=5, requires_body=true
+request if ${url} ~= /^https?:\/\/fitness-subtitles\.invalid(?:\/|$)/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v201/virtual.js", {${AppleAIKey}, ${AppleAIModel}, ${AppleAIRoute}, ${AppleOneSourceRoute}, ${Languages[1]}, ${Position}, ${ShowOnly}, ${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 本地独立字幕代理与 AI", timeout=9, requires_body=false
+cron "* * * * *" then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v201/deep-probe.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 独立 CDN 探测", timeout=10, enable=${AppleOneDeepTrace}
+network-changed then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v201/deep-network.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 网络变化", timeout=6, enable=${AppleOneDeepTrace}
+
+[MITM]
+hostname = play.itunes.apple.com, play-edge.itunes.apple.com, play-cdn.itunes.apple.com, play-edge-cdn.itunes.apple.com, fitness-subtitles.invalid, hls.itunes.apple.com, -hls-svod.itunes.apple.com

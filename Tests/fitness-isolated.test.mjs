@@ -106,7 +106,7 @@ test("isolated plugin never MITMs the HLS media CDN or runs media request script
 });
 
 test("v201 allows the missing hls control entry, never matches media or hls-svod, and logs the new version",async()=>{
- const p=read("Loon/DualSubs.Fitness.AI.plugin");
+ const p=read("Tests/fixtures/fitness-v201.plugin");
  assert.match(p,/#!version = 2\.0\.1-fitness/);
  const hosts=p.match(/^hostname = (.*)$/m)[1].split(/,\s*/);
  assert.ok(hosts.includes("hls.itunes.apple.com")&&hosts.includes("-hls-svod.itunes.apple.com"));

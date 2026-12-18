@@ -4,9 +4,9 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- **Fitness+ 专用版 V2.0.1（控制入口兼容修复）**（播放优先，独立订阅）：
+- **Fitness+ 专用版 V2.0.2（原 V1.0.0 完整回退）**：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`
-  播放控制入口仅将原生英文字幕轨道 URI 改成本地虚拟字幕通道；新增 hls.itunes.apple.com 的精确 Fitness 主清单入口，明确排除已观察到的共享音视频 CDN hls-svod.itunes.apple.com 的 MITM，AI 翻译和直接上传无设备缓存。hls 域可能也承载媒体，Loon 按域名解密，无法保证该域的媒体完全不受 MITM。原 V2.0.0 严格隔离版保留固定链接。停用原合并候选版、稳定版和旧字幕插件。详见 [隔离版说明](Docs/FITNESS_ISOLATED.md)。
+  订阅仅提升版本号，插件其余内容和原始 v100 全部脚本相同，保留 AI 中英字幕、直接上传脱敏日志、不增加设备缓存。V1.0.0 偶发重复字幕尚未解决，且未验证长时间播放稳定；不再默认发布 V2 独立通道实验版。详见 [回退说明](Docs/FITNESS_DEDICATED.md)。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：
