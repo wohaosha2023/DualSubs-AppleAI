@@ -8,7 +8,7 @@ test("v1.0.2 has exactly the v1.0.0 execution code, only report version differs"
   assert.equal(current,old.replace('version:"1.0.0-fitness"','version:"1.0.2-fitness"'),name);
  }
  const plugin=read("Loon/DualSubs.Fitness.AI.plugin");
- assert.match(plugin,/#!version = 1\.0\.2-fitness/);
+ assert.match(plugin,/#!version = 1\.0\.3-fitness/);
  assert.doesNotMatch(plugin,/Scripts\/Fitness\/v101\//);
  assert.match(plugin,/AppleOneDeepTrace = switch,false/);
  assert.match(plugin,/^hostname = hls\.itunes\.apple\.com, hls-svod\.itunes\.apple\.com$/m);

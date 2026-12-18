@@ -69,7 +69,7 @@ test("no logging means no upload, and slow AI or upload cannot extend previous d
 });
 test("no persistence, same rule scope, direct upload only and v100 remains available",()=>{
  const p=read("Loon/DualSubs.Fitness.AI.plugin");
- assert.match(p,/#!version = 1\.0\.2-fitness/);assert.match(p,/Scripts\/Fitness\/v102\/translate\.js/);
+ assert.match(p,/#!version = 1\.0\.3-fitness/);assert.match(p,/Scripts\/Fitness\/v103\/translate\.js/);
  assert.match(p,/AppleOneDeepTrace = switch,false/);
  assert.doesNotMatch(source,/\$persistentStore|\$prefs|localStorage|sessionStorage/);
  assert.match(read("Scripts/Fitness/v100/translate.js"),/version:"1\.0\.0-fitness"/);
