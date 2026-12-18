@@ -1,8 +1,8 @@
 /* Apple One remote diagnostics: memory only, never persist logs or send raw secrets. */
-function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
+function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP,extra={}){
  const started=Date.now(),events=[],counts={},limit=240,runId=Math.random().toString(36).slice(2,12)||"0";
  let dropped=0,finished=false,httpStarted=0,httpEnded=0;
- const keys=["AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"],args={},manual=source==="self-test";
+ const keys=["AppleOneDeepTrace","AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"],args={},manual=source==="self-test";
  const original=typeof $argument==="undefined"?undefined:$argument;
  // Work on a separate argument copy; the Loon runtime may supply a read-only snapshot.
  let filtered=original;
@@ -25,6 +25,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  }
  const rawEnabled=args.AppleOneDebugUpload,enabled=rawEnabled===true||String(rawEnabled).trim().toLowerCase()==="true",disabled=rawEnabled===false||String(rawEnabled).trim().toLowerCase()==="false";
  const target=String(args.AppleOneDebugRepo||"").trim(),token=String(args.AppleOneDebugToken||"").trim();
+ const deepEnabled=args.AppleOneDeepTrace===true||String(args.AppleOneDeepTrace).trim().toLowerCase()==="true";
  for(const k of keys)delete args[k];
  const configCode=!enabled?(disabled?"DISABLED":"ARGUMENT_MISSING_OR_INVALID"):!target?"REPO_MISSING":!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(target)?"REPO_FORMAT_INVALID":!token?"TOKEN_MISSING":!/^github_pat_[A-Za-z0-9_]+$/.test(token)?"TOKEN_FORMAT_INVALID":null;
  const active=configCode===null;
@@ -58,7 +59,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
    x.kind="m3u8";x.segments=count(/^#EXTINF:/gm);x.variantStreams=count(/^#EXT-X-STREAM-INF:/gm);
    x.audioTracks=count(/^#EXT-X-MEDIA:.*TYPE=AUDIO(?:,|$)/gm);x.subtitleTracks=count(/^#EXT-X-MEDIA:.*TYPE=SUBTITLES(?:,|$)/gm);
    x.translateTracks=count(/^#EXT-X-MEDIA:.*subtype=Translate/gm);x.discontinuities=count(/^#EXT-X-DISCONTINUITY\s*$/gm);
-   x.endlist=/^#EXT-X-ENDLIST\s*$/m.test(b);x.maps=count(/^#EXT-X-MAP:/gm);x.byteRanges=count(/^#EXT-X-BYTERANGE:/gm);
+   x.endlist=/^#EXT-X-ENDLIST\s*$/m.test(b);x.maps=count(/^#EXT-X-MAP:/gm);x.byteRanges=count(/^#EXT-X-BYTERANGE:/gm);x.keyTags=count(/^#EXT-X-KEY:/gm);x.sessionKeyTags=count(/^#EXT-X-SESSION-KEY:/gm);
    const durations=[...b.matchAll(/^#EXTINF:([0-9]+(?:\.[0-9]+)?)(?:,|$)/gm)].map(m=>Number(m[1]));
    if(durations.length&&durations.every(n=>Number.isFinite(n)&&n<=86400))x.durationSeconds=Math.round(durations.reduce((a,n)=>a+n,0)*1000)/1000;
    const td=b.match(/^#EXT-X-TARGETDURATION:(\d+)\s*$/m);if(td&&Number(td[1])<=86400)x.targetDuration=Number(td[1]);
@@ -70,6 +71,10 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  }
  function errorType(e){const s=String(e?.message??e??"");return /timeout|timed out|超时/i.test(s)?"timeout":/SyntaxError|JSON|parse/i.test(s)?"parse":/TypeError/i.test(s)?"type":/ReferenceError/i.test(s)?"reference":/network|connect|dns/i.test(s)?"network":"other";}
  const req=typeof $request==="object"&&$request?$request:{},res=typeof $response==="object"&&$response?$response:undefined;
+ let trace=extra.trace;
+ if(active&&deepEnabled&&!trace&&typeof appleOneDeepTrace==="function"){
+  try{trace=appleOneDeepTrace(req,res,res?(typeof res.body==="string"?"body":"headers"):"request",token,started);}catch(_){}
+ }
  const method=v=>/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(String(v))?String(v).toUpperCase():undefined;
  const originalBody=active||fastAI?res?.body??req.body:undefined;
  function headerInfo(headers){
@@ -131,16 +136,18 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  function base64(s){const bytes=encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16))),a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let out="";for(let i=0;i<bytes.length;i+=3){const x=bytes.charCodeAt(i),y=i+1<bytes.length?bytes.charCodeAt(i+1):0,z=i+2<bytes.length?bytes.charCodeAt(i+2):0,n=(x<<16)|(y<<8)|z;out+=a[n>>18]+a[(n>>12)&63]+(i+1<bytes.length?a[(n>>6)&63]:"=")+(i+2<bytes.length?a[n&63]:"=");}return out;}
  function reportSnapshot(phase,values){
   const v=values?.[0]||{},r=v.response||v,returned=Object.prototype.hasOwnProperty.call(r,"body");
-  const report={schema:2,version:"6.1.6-candidate",source,runId,phase,time:new Date(started).toISOString(),observedAt:new Date().toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,counts:{...counts},dropped,httpStarted,httpEnded,httpPending:Math.max(0,httpStarted-httpEnded),events:events.slice()};
+  const report={schema:2,version:"6.1.7-candidate",source,runId,phase,time:new Date(started).toISOString(),observedAt:new Date().toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,counts:{...counts},dropped,httpStarted,httpEnded,httpPending:Math.max(0,httpStarted-httpEnded),events:events.slice()};
+  if(active&&deepEnabled){if(trace)report.trace=trace;if(extra.probe)report.probe=extra.probe;if(extra.networkEvent)report.networkEvent=extra.networkEvent;}
   if(phase==="complete"){
    report.after={status:status(r.statusCode??r.status),body:bodyInfo(r.body),hasHeaders:!!r.headers,hasURL:!!r.url,synthetic:!!v.response,bodyReturned:returned};
    report.checks=returned?structureChecks(originalBody,r.body):{};
   }else report.watchdog={thresholdMs:watchMs,scriptStillRunning:true};
   return report;
  }
- const accelerated=source.startsWith("fitness-")||source==="apple-media-error";
+ const deepHTTP=/^deep-(request|response|playlist)$/.test(source);
+ const accelerated=source.startsWith("fitness-")||source==="apple-media-error"||deepHTTP;
  const watchMs=({"fitness-master-manifest":3500,"fitness-subtitle-manifest":3500,"fitness-composite":6000,"fitness-translate":fastAI?undefined:10000})[source];
- const budget=manual?12000:accelerated?1800:3500,getTimeout=manual?5000:1400,putTimeout=manual?6000:accelerated?1600:1800;
+ const budget=manual?12000:deepHTTP?1200:accelerated?1800:3500,getTimeout=manual?5000:deepHTTP?650:1400,putTimeout=manual?6000:deepHTTP?850:accelerated?1600:1800;
  const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"User-Agent":"AppleOne-Loon-Diagnostics","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
  const base="https://api.github.com/repos/"+target;
  // One in-flight private-repository verification per invocation. No cross-request cache.

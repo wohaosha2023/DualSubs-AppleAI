@@ -40,7 +40,7 @@ test("truncated final numbered row is not delivered",async()=>{
  assert.equal(v[0],"已完成");assert.equal(v[1],undefined);assert.equal(v[2],undefined);
 });
 test("generated Loon Fitness script actually uses new AI batch path and preserves VTT",async()=>{
- const source=fs.readFileSync(new URL("../Scripts/Debug/v616/fitness-translate.js",import.meta.url),"utf8");
+ const source=fs.readFileSync(new URL("../Scripts/Debug/v617/fitness-translate.js",import.meta.url),"utf8");
  const vtt="WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:90000\n\n"+Array.from({length:22},(_,i)=>`${i+1}\n00:00:${String(i).padStart(2,"0")}.000 --> 00:00:${String(i+1).padStart(2,"0")}.000\nFitness exercise ${i+1}\n`).join("\n");
  const posts=[],logs=[],reports=[],callbacks=[];let finished;
  const result=new Promise(resolve=>finished=resolve);

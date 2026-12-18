@@ -34,8 +34,8 @@ const fallbackSource=fs.readFileSync(path.join(root,"src/apple-tv/legacy-movie-f
 fs.writeFileSync(path.join(root,candidateMoviePath),guardedMovie+"\n"+fallbackSource);
 
 let plugin=base
-  .replace("#!name = DualSubs AppleAI V6.0.6 (Rollback to 6.0.4)","#!name = Apple One Unified V6.1.6 Candidate")
-  .replace("#!version = 6.0.6","#!version = 6.1.6-candidate")
+  .replace("#!name = DualSubs AppleAI V6.0.6 (Rollback to 6.0.4)","#!name = Apple One Unified V6.1.7 Candidate")
+  .replace("#!version = 6.0.6","#!version = 6.1.7-candidate")
   .replace(/^#!desc = .*$/m,()=>"#!desc = 整合 iRingo TV v3.4.4 与 DualSubs AppleAI；网络直连和 DNS 独立配置；续播修复仍为实验。仅启用本字幕插件，不同时启用旧 iRingo TV 或 V6.0.6。\\n字幕文本在 AI 模式发送至硅基流动，启用 Google 补译时发送未翻译文本至 Google。")
   .replace(/^#!date = .*$/m,"#!date = 2026-12-18")
   .replace(/^AppleAIV6Split = .*$/m,l=>l.replace("关闭恢复 V5.7 电影处理方式。","关闭使用整轨电影翻译；大字幕可由 Google 保底。"))
@@ -64,8 +64,9 @@ http-request ^https?:\\/\\/(play|play-edge|play-edge-cdn|hls)\\.itunes\\.apple\\
 `);
 
 plugin=plugin.replace("hostname = ","hostname = uts-api.itunes.apple.com, umc-tempo-api.apple.com, play-cdn.itunes.apple.com, ");
-const {debugSources,fitnessExternalSources,debugDir,instrument,patchPlugin,selfTest,mediaError,patchFitnessTranslation}=await import("./build-debug.mjs");
-const debugHelper=fs.readFileSync(path.join(root,"src/debug/remote.js"),"utf8");
+const {debugSources,fitnessExternalSources,debugDir,instrument,patchPlugin,selfTest,mediaError,patchFitnessTranslation,deepScript}=await import("./build-debug.mjs");
+const debugHelper=fs.readFileSync(path.join(root,"src/debug/deep-common.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"src/debug/remote.js"),"utf8");
+const deepMain=fs.readFileSync(path.join(root,"src/debug/deep-main.js"),"utf8");
 fs.mkdirSync(path.join(root,debugDir),{recursive:true});
 const fitnessFast=fs.readFileSync(path.join(root,"src/fitness/fast-translate.js"),"utf8");
 for(const [source,name] of Object.entries(debugSources)){
@@ -76,5 +77,7 @@ for(const [source,name] of Object.entries(debugSources)){
 for(const [name,source] of Object.entries(fitnessExternalSources))fs.writeFileSync(path.join(root,debugDir,name+".js"),instrument(fs.readFileSync(path.join(root,source),"utf8"),name,debugHelper));
 fs.writeFileSync(path.join(root,debugDir,"self-test.js"),selfTest(debugHelper));
 fs.writeFileSync(path.join(root,debugDir,"apple-media-error.js"),mediaError(debugHelper));
+for(const [name,mode] of Object.entries({"deep-request":"request","deep-response":"headers","deep-playlist":"playlist","deep-probe":"probe","deep-network":"network"}))
+ fs.writeFileSync(path.join(root,debugDir,name+".js"),deepScript(debugHelper,deepMain,mode));
 fs.writeFileSync(path.join(root,"Loon/DualSubs.AppleOne.Candidate.plugin"),patchPlugin(plugin));
 

@@ -72,7 +72,7 @@ test("candidate preserves formal plugin and secret placeholders",()=>{
   assert.match(candidate,/AppleAIKey = input,""/);
   assert.doesNotMatch(candidate,/sk-[A-Za-z0-9_-]{8,}/);
   assert.match(candidate,/AppleOneMasterRefresh = switch,false/);
-  assert.match(candidate,/#!version = 6\.1\.6-candidate/);
+  assert.match(candidate,/#!version = 6\.1\.7-candidate/);
   assert.doesNotMatch(candidate,/^\[Rule\]$/m);
   assert.doesNotMatch(candidate,/^DOMAIN(?:-SUFFIX)?,[^\n]+,DIRECT$/m);
   assert.doesNotMatch(candidate,/refs\/heads\/codex\//);
@@ -90,9 +90,9 @@ test("only opted-in long movie tracks use bulk Google fallback",()=>{
   assert.equal(guard("Probe",true,Array(1928)),false);
   assert.equal(guard("AI",true,Array(20)),false);
   const plugin=fs.readFileSync(path.join(root,"Loon/DualSubs.AppleOne.Candidate.plugin"),"utf8");
-  const rules=plugin.split("\n").filter(line=>line.includes("Scripts/Debug/v616/movie-translate.js"));
+  const rules=plugin.split("\n").filter(line=>line.includes("Scripts/Debug/v617/movie-translate.js"));
   assert.equal(rules.length,2);
-  assert.ok(rules.every(line=>line.includes("${AppleAIV6GoogleFallback}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}")));
+  assert.ok(rules.every(line=>line.includes("${AppleAIV6GoogleFallback}, ${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}")));
 });
 
 for(const [scenario,reply] of [

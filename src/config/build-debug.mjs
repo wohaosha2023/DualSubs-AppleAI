@@ -7,13 +7,13 @@ export const debugSources={
  "Scripts/Translate.AppleAI.v54.bundle.js":"fitness-translate"
 };
 const baseURL="https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/";
-export const debugDir="Scripts/Debug/v616/";
+export const debugDir="Scripts/Debug/v617/";
 export const fitnessExternalSources={
  "fitness-master-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
  "fitness-subtitle-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
  "fitness-composite":"vendor/DualSubs-Universal-v1.8.3/Composite.Subtitles.response.bundle.js"
 };
-const names=["AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"];
+const names=["AppleOneDeepTrace","AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"];
 const refs=names.map(n=>"$"+"{"+n+"}").join(", ");
 export function patchFitnessTranslation(source,fast){
  const needle="if(AppleAIConfig.mode!=='Google')return AppleAITranslate(n,s,r,AppleAIConfig,AppleAIRequest,t.log);";
@@ -31,8 +31,11 @@ export function selfTest(helper){
 export function mediaError(helper){
  return helper+'\nappleOneDebugWrap("apple-media-error",$done,console,$httpClient).done({});\n';
 }
+export function deepScript(helper,main,mode){
+ return helper+"\n"+main+"\ntry{appleOneDeepMain("+JSON.stringify(mode)+",$done,console,$httpClient,typeof $dns===\"undefined\"?undefined:$dns);}catch(_){$done({});}\n";
+}
 export function patchPlugin(plugin){
- const options='AppleOneDebugUpload = switch,false,tag=[调试] 自动上传 GitHub,desc=仅上传至私有仓库；失败不保存本地或重试。\nAppleOneDebugRepo = input,"wohaosha2023/DualSubs-AppleAI-Logs",tag=[调试] 私有日志仓库,desc=owner/repo，必须为私有仓库。\nAppleOneDebugToken = input,"",tag=[调试] GitHub Fine-grained Token,desc=只授予日志仓库 Contents 读写权限；不要分享或提交 Token。\n';
+ const options='AppleOneDeepTrace = switch,false,tag=[调试] Fitness 深度网络诊断,desc=同时开启自动上传 GitHub 才生效；共享 Apple CDN 请求响应抽样和每分钟探测，排查后关闭。\nAppleOneDebugUpload = switch,false,tag=[调试] 自动上传 GitHub,desc=仅上传至私有仓库；失败不保存本地或重试。\nAppleOneDebugRepo = input,"wohaosha2023/DualSubs-AppleAI-Logs",tag=[调试] 私有日志仓库,desc=owner/repo，必须为私有仓库。\nAppleOneDebugToken = input,"",tag=[调试] GitHub Fine-grained Token,desc=只授予日志仓库 Contents 读写权限；不要分享或提交 Token。\n';
  plugin=plugin.replace("[Argument]\n","[Argument]\n"+options);
  const manual='generic then script("'+baseURL+debugDir+'self-test.js", {'+refs+'}) with tag="AppleOne GitHub 上传自检", timeout=20, img_url="checkmark.shield.system"';
  plugin=plugin.replace("[Script]\n","[Script]\n"+manual+"\n");
@@ -40,8 +43,19 @@ export function patchPlugin(plugin){
  // Never request media bodies or add an MITM hostname. Normal 200/206 media does not run this script.
  const failures=[400,401,403,404,408,410,416,425,429,451,500,502,503,504].map(n=>"${response.status} == "+n).join(" || ");
  const mediaPattern=String.raw`^https?:\/\/(?:hls(?:-svod)?\.itunes\.apple\.com|vod-[a-z0-9-]+\.tv\.apple\.com)\/[^?#]+\.(?:m4s|mp4|m4v|m4a|aac|ts|cmfv|cmfa)(?:[?#].*)?$`;
- const media='response if ${url} ~= /'+mediaPattern+'/i && ('+failures+') then script("'+baseURL+debugDir+'apple-media-error.js", {'+refs+'}) with enable=${AppleOneDebugUpload}, tag="AppleOne Media HTTP Error", timeout=5, requires_body=false';
- plugin=plugin.replace("[MITM]\n",media+"\n\n[MITM]\n");
+ const cdnPattern=String.raw`^https?:\/\/(?:(?:hls(?:-svod)?\.itunes\.apple\.com|vod-[a-z0-9-]+\.tv\.apple\.com)\/(?:itunes-assets\/[^?#]*|[^?#]+\.(?:m3u8|webvtt|vtt|m4s|mp4|m4v|m4a|aac|ts|cmfv|cmfa|m4f|mov))|(?:play(?:-edge)?(?:-cdn)?)\.itunes\.apple\.com\/WebObjects\/(?:MZPlay|MZPlayLocal)\.woa\/hls\/workout\/[^?#]+)(?:[?#].*)?$`;
+ const playlistPattern=String.raw`^https?:\/\/(?:(?:hls(?:-svod)?\.itunes\.apple\.com|vod-[a-z0-9-]+\.tv\.apple\.com)\/[^?#]+|(?:play(?:-edge)?(?:-cdn)?)\.itunes\.apple\.com\/WebObjects\/(?:MZPlay|MZPlayLocal)\.woa\/hls\/workout\/[^?#]+)\.m3u8(?:[?#].*)?$`;
+ const enabled='${AppleOneDeepTrace} == true && ${AppleOneDebugUpload} == true';
+ const method='(${request.method} == "GET" || ${request.method} == "HEAD")';
+ const deep=(trigger,file,tag,timeout,body=false)=>trigger+' then script("'+baseURL+debugDir+file+'.js", {'+refs+'}) with enable=${AppleOneDeepTrace}, tag='+JSON.stringify(tag)+', timeout='+timeout+', requires_body='+body;
+ const request=deep('request if '+enabled+' && '+method+' && ${url} ~= /'+cdnPattern+'/i','deep-request','AppleOne Deep Request',4);
+ const playlist=deep('response if '+enabled+' && '+method+' && ${url} ~= /'+playlistPattern+'/i && ${response.status} == 200 && ${response.header[\'Content-Type\']} ~= /mpegurl/i','deep-playlist','AppleOne Deep Playlist',5,true);
+ const response=deep('response if '+enabled+' && '+method+' && ${url} ~= /'+cdnPattern+'/i','deep-response','AppleOne Deep Response Headers',4);
+ const cron='cron "* * * * *" then script("'+baseURL+debugDir+'deep-probe.js", {'+refs+'}) with enable=${AppleOneDeepTrace}, tag="AppleOne Deep CDN Probe", timeout=10';
+ const network='network-changed then script("'+baseURL+debugDir+'deep-network.js", {'+refs+'}) with enable=${AppleOneDeepTrace}, tag="AppleOne Deep Network Change", timeout=6';
+ const media='response if ${AppleOneDeepTrace} == false && ${url} ~= /'+mediaPattern+'/i && ('+failures+') then script("'+baseURL+debugDir+'apple-media-error.js", {'+refs+'}) with enable=${AppleOneDebugUpload}, tag="AppleOne Media HTTP Error", timeout=5, requires_body=false';
+ // Append after all existing rules; existing body-mutating scripts win and gain trace metadata.
+ plugin=plugin.replace("[MITM]\n",[request,playlist,response,media,cron,network].join("\n")+"\n\n[MITM]\n");
  return plugin.split("\n").map(line=>{
   const p=Object.keys(debugSources).find(p=>line.includes(baseURL+p));
   const external=line.includes("DualSubs.Fitness.M3U8.Master.response")?"fitness-master-manifest":line.includes("DualSubs.Fitness.M3U8.Subtitles.response")?"fitness-subtitle-manifest":line.includes("DualSubs.Fitness.Composite.Subtitles.response")?"fitness-composite":null;
