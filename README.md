@@ -4,7 +4,7 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- **Fitness+ 专用版 V1.0.0**（播放优先，独立订阅）：
+- **Fitness+ 专用版 V1.0.1**（播放优先，独立订阅）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`
   原生英文字幕原位 AI 翻译，不改播放清单；使用时停用原合并候选版、稳定版和旧字幕插件。详见 [专用版说明](Docs/FITNESS_DEDICATED.md)。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
