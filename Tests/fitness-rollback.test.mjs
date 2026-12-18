@@ -14,11 +14,15 @@ test("v1.0.2 has exactly the v1.0.0 execution code, only report version differs"
  assert.match(plugin,/^hostname = hls\.itunes\.apple\.com, hls-svod\.itunes\.apple\.com$/m);
 });
 
-test("active Fitness subscription is the byte-for-byte original v100 with only its displayed version bumped",()=>{
- const original=read("Tests/fixtures/fitness-v100.plugin");
- const active=read("Loon/DualSubs.Fitness.AI.plugin");
- assert.equal(active,original.replace("#!version = 1.0.0-fitness","#!version = 2.0.4-fitness"));
- assert.doesNotMatch(active,/Scripts\/Fitness\/v(?:10[1-3]|20[01])\//);
+test("active quality diagnostic add-on preserves original v100 translation and MITM",()=>{
+ const original=read("Tests/fixtures/fitness-v100.plugin"),active=read("Loon/DualSubs.Fitness.AI.plugin");
+ // Strip only additive diagnostics and subscription metadata.
+ const restored=active.replace("#!version = 2.0.5-fitness","#!version = 1.0.0-fitness")
+  .replace("画质只读诊断 V2.0.5：清单码率与 CDN 独立探测，不读取音视频分片。","")
+  .replace(/^AppleOneQualityTrace = .*\n\n/m,"")
+  .replace(/^response if .*Scripts\/Fitness\/quality205\/playlist\.js.*\n/m,"")
+  .replace(/^cron ".*Scripts\/Fitness\/quality205\/probe\.js.*\n\n/m,"");
+ assert.equal(restored,original);
  for(const name of ["translate","self-test","deep-request","deep-response","deep-playlist","deep-probe","deep-network"]){
   const src=read("Scripts/Fitness/v100/"+name+".js");
   assert.doesNotMatch(src,/\$persistentStore|\$prefs|localStorage|sessionStorage/);
