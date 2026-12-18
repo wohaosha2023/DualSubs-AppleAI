@@ -34,10 +34,10 @@ const fallbackSource=fs.readFileSync(path.join(root,"src/apple-tv/legacy-movie-f
 fs.writeFileSync(path.join(root,candidateMoviePath),guardedMovie+"\n"+fallbackSource);
 
 let plugin=base
-  .replace("#!name = DualSubs AppleAI V6.0.6 (Rollback to 6.0.4)","#!name = Apple One Unified V6.1.1 Candidate")
-  .replace("#!version = 6.0.6","#!version = 6.1.1-candidate")
+  .replace("#!name = DualSubs AppleAI V6.0.6 (Rollback to 6.0.4)","#!name = Apple One Unified V6.1.2 Candidate")
+  .replace("#!version = 6.0.6","#!version = 6.1.2-candidate")
   .replace(/^#!desc = .*$/m,()=>"#!desc = 整合 iRingo TV v3.4.4 与 DualSubs AppleAI；网络直连和 DNS 独立配置；续播修复仍为实验。仅启用本字幕插件，不同时启用旧 iRingo TV 或 V6.0.6。\\n字幕文本在 AI 模式发送至硅基流动，启用 Google 补译时发送未翻译文本至 Google。")
-  .replace(/^#!date = .*$/m,"#!date = 2026-12-04")
+  .replace(/^#!date = .*$/m,"#!date = 2026-12-18")
   .replace(/^AppleAIV6Split = .*$/m,l=>l.replace("关闭恢复 V5.7 电影处理方式。","关闭使用整轨电影翻译；大字幕可由 Google 保底。"))
   .replace(/^AppleAIMovieMode = .*$/m,l=>l.replace("AI 为限时 AI 翻译，失败保留英文。","AI 优先；开启 Google 补译时可回退 Google，失败仍保留英文。"))
   .replaceAll(`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/${legacyMoviePath}`,`${releaseBase}/${candidateMoviePath}`)

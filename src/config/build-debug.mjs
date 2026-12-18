@@ -23,8 +23,8 @@ export function patchPlugin(plugin){
    else line=line.replace(/"\) with /,'", {'+newArgs+'}) with ');
    line=line.replace(/timeout=(\d+)/,(_,n)=>"timeout="+(Number(n)+4));
   }else{
-   if(line.includes("argument=["))line=line.replace(/argument=\[([^\]]*)\]/,(_,a)=>"argument=["+a+","+oldArgs+"]");else line+=", argument=["+oldArgs+"]";
-   if(/timeout=\d+/.test(line))line=line.replace(/timeout=(\d+)/,(_,n)=>"timeout="+(Number(n)+4));else line+=", timeout=10";
+   if(line.includes("argument=["))line=line.replace(/argument=\[(.*)\]$/,(_,a)=>"argument=["+a+","+oldArgs+"]");else line+=", argument=["+oldArgs+"]";
+   if(/timeout=\d+/.test(line))line=line.replace(/timeout=(\d+)/,(_,n)=>"timeout="+(Number(n)+4));else line+=", timeout=14";
   }
   return line;
  }).join("\n");
