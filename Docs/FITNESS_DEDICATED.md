@@ -21,6 +21,12 @@ V1.0.0 重启 Loon 后曾收到两份翻译日志，合计 48/48 条成功。V2.
 4. 如需远程日志，打开自动上传 GitHub，填写原私有日志仓库和 Token（只在 Loon 本地填写）。深度网络诊断默认关闭，避免附加负载。
 5. 退出正在播放的视频后重新进入，让旧清单失效。
 
+## Apple TV（tvOS）测试订阅
+
+`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.tvOS.plugin`
+
+保留 V1.0.0 原始七个脚本，独立测试插件只改变名称和系统声明（iOS、iPadOS、tvOS，方便手机配置同步）。需要 tvOS 17 或更新版本的 Loon 标准版。建议在 iPhone 的独立测试配置里添加插件，再通过 Loon 的 Apple TV 配置同步功能导入电视端，不要同时启用两份 Fitness 插件。核对 AI 参数和日志上传设置，仅在自己的设备填写密钥；Apple TV 必须安装并信任与电视端 Loon 当前配置匹配的自有 MITM 根证书。不上传或公开证书私钥、含密钥配置。启动 Loon 后再打开 Fitness，选择原生英文字幕。是否命中字幕 URL、是否完整支持 tvOS 的脚本参数、翻译及播放仍需实机验证；如无中文或卡顿，关闭测试插件并保留原有手机配置。
+
 ## 播放优先
 - 不修改任何播放清单、视频/音频请求、CDN URL、DNS、DRM、授权或路由规则；无需 iRingo 或 Composite。
 - 只拦截两个既有 Apple HLS 主机下 itunes-assets 的 WebVTT/VTT GET 200 响应。保留原始 cue 数量、时间戳、时间戳映射、cue ID、样式、区域及其它非字幕文本。

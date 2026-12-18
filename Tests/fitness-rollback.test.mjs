@@ -35,3 +35,11 @@ test("active subscription exactly matches the original V1.0.0 fixture",()=>{
  assert.match(active,/#!version = 1\.0\.0-fitness/);
  assert.doesNotMatch(active,/quality205\/|AppleOneQualityTrace|Fitness-CDN|AppleOneCDNAuto|\[General\]|\[Host\]/);
 });
+
+test("tvOS trial changes only the name and supported system metadata",()=>{
+ const old=read("Tests/fixtures/fitness-v100.plugin");
+ const tv=read("Loon/DualSubs.Fitness.AI.tvOS.plugin");
+ assert.equal(tv,old.replace("#!name = Fitness+ AI 中文字幕（播放优先）","#!name = Fitness+ AI 中文字幕（tvOS 测试）").replace("#!system = iOS,iPadOS","#!system = iOS,iPadOS,tvOS"));
+ assert.match(tv,/^#!system = iOS,iPadOS,tvOS$/m);
+ assert.doesNotMatch(tv,/quality205\/|AppleOneQualityTrace|\[Host\]/);
+});

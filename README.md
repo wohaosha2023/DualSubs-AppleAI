@@ -7,6 +7,9 @@
 - **Fitness+ 专用版 V1.0.0（完整回归）**：
   https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin
   主订阅与初始提交的原版插件一致，七个 v100 脚本不变。撤销 V2.0.7 的阿里 DNS 指定及 V2.0.5 的画质诊断，保留 AI 中文字幕和私有 GitHub 日志直接上传，不新增本地缓存。更新后重启 Loon；如客户端不接受较低版本号，可使用 [原版固定订阅](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/e0f9dcdc1ed4b8d94bf1fcd855bd6600b02d948f/Loon/DualSubs.Fitness.AI.plugin)，两者勿同时启用。
+- **Fitness+ tvOS 测试版 V1.0.0**：
+  https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.tvOS.plugin
+  仅增添 tvOS 系统声明及区分名称，其余规则、参数、脚本与原版完全相同。在兼容的 Loon 标准版同步配置并安装、信任自己的 MITM 证书后测试；不与手机原版在同一配置中同时启用，未进行 Apple TV 实机验证。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：
