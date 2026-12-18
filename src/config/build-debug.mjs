@@ -7,7 +7,7 @@ export const debugSources={
  "Scripts/Translate.AppleAI.v54.bundle.js":"fitness-translate"
 };
 const baseURL="https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/";
-export const debugDir="Scripts/Debug/v615/";
+export const debugDir="Scripts/Debug/v616/";
 export const fitnessExternalSources={
  "fitness-master-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
  "fitness-subtitle-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",

@@ -112,7 +112,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
    if(typeof v!=="string"){if(v instanceof Error)record({event:"script_error",kind:errorType(v)});continue;}
    for(const line of v.split("\n")){
     const m=line.match(/\[Apple(?:AI(?: V6)?|One(?: V6\.1 Candidate)?(?: Master)?)\]\s+([A-Z][A-Z0-9_.-]{1,45})(?=\s|=|$)/);
-    if(m&&(diagnosticCodes.has(m[1])||/^(?:(CHAT|GOOGLE|SOURCE)_)?HTTP_[1-5]\d\d$/.test(m[1]))){const metrics={};for(const k of line.matchAll(/\b(cues|batches|tokens|ms|ok|failed|started|initial|retriedCues|missing|requests|index|translated|fallback|cutoff|ai|google|segments|windows|sources|offset|total|duration|start|status|firstMs|conditional|uriLine|discontinuity)=(-?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s|,|$)/g))metrics[k[1]]=k[2].includes("/")?k[2]:Number(k[2]);record({event:"diagnostic",code:m[1],metrics});}
+    if(m&&(diagnosticCodes.has(m[1])||/^(?:(CHAT|GOOGLE|SOURCE)_)?HTTP_[1-5]\d\d$/.test(m[1]))){const metrics={};for(const k of line.matchAll(/\b(cues|batches|tokens|ms|ok|failed|started|initial|retriedCues|missing|requests|index|translated|translatedCjk|firstCues|firstTranslated|fallback|cutoff|budget|concurrency|ai|google|segments|windows|sources|offset|total|duration|start|status|firstMs|conditional|uriLine|discontinuity)=(-?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s|,|$)/g))metrics[k[1]]=k[2].includes("/")?k[2]:Number(k[2]);record({event:"diagnostic",code:m[1],metrics});}
     else if(/(?:Error|Exception|❌|错误|异常)/i.test(line))record({event:"script_error_hint",kind:errorType(line)});
    }
   }
@@ -131,7 +131,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  function base64(s){const bytes=encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16))),a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let out="";for(let i=0;i<bytes.length;i+=3){const x=bytes.charCodeAt(i),y=i+1<bytes.length?bytes.charCodeAt(i+1):0,z=i+2<bytes.length?bytes.charCodeAt(i+2):0,n=(x<<16)|(y<<8)|z;out+=a[n>>18]+a[(n>>12)&63]+(i+1<bytes.length?a[(n>>6)&63]:"=")+(i+2<bytes.length?a[n&63]:"=");}return out;}
  function reportSnapshot(phase,values){
   const v=values?.[0]||{},r=v.response||v,returned=Object.prototype.hasOwnProperty.call(r,"body");
-  const report={schema:2,version:"6.1.5-candidate",source,runId,phase,time:new Date(started).toISOString(),observedAt:new Date().toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,counts:{...counts},dropped,httpStarted,httpEnded,httpPending:Math.max(0,httpStarted-httpEnded),events:events.slice()};
+  const report={schema:2,version:"6.1.6-candidate",source,runId,phase,time:new Date(started).toISOString(),observedAt:new Date().toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,counts:{...counts},dropped,httpStarted,httpEnded,httpPending:Math.max(0,httpStarted-httpEnded),events:events.slice()};
   if(phase==="complete"){
    report.after={status:status(r.statusCode??r.status),body:bodyInfo(r.body),hasHeaders:!!r.headers,hasURL:!!r.url,synthetic:!!v.response,bodyReturned:returned};
    report.checks=returned?structureChecks(originalBody,r.body):{};
@@ -178,7 +178,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  }
  // If the upstream AI response script itself gets stuck outside the translator, fail open.
  // Runs with upload off as well; after this point, do not let a late upstream result replace the original.
- if(fastAI)try{setTimeout(()=>{if(!finished){record({event:"diagnostic",code:"FITNESS_HARD_FALLBACK",metrics:{ms:Date.now()-started}});done({});}},4800);}catch(_){}
+ if(fastAI)try{setTimeout(()=>{if(!finished){record({event:"diagnostic",code:"FITNESS_HARD_FALLBACK",metrics:{ms:Date.now()-started}});done({});}},5500);}catch(_){}
  // A slow script may never reach $done. Try a watchdog report while it is still running.
  // Never wait for the watchdog during $done; Loon may cancel outstanding watchdog traffic when the script ends.
  if(active&&watchMs)try{setTimeout(()=>{if(!finished)try{const report=reportSnapshot("watchdog");print("WATCHDOG "+watchMs);upload(report,code=>print("WATCHDOG_"+code),()=>finished);}catch(_){}},watchMs);}catch(_){}

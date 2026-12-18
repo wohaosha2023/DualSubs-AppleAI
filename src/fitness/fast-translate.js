@@ -4,19 +4,19 @@ async function AppleAIFitnessTranslate(lines,source,target,config,request,log){
   const output=new Array(input.length).fill(undefined); // undefined tells the upstream merger to keep original cue (including markup).
   const active=x=>x.trim()&&x!=="\u200b";
   const total=input.filter(active).length,started=Date.now();
-  const budget=4200,deadline=started+budget;
-  const maxBatch=8,maxChars=650,maxParallel=3;
+  const budget=5000,deadline=started+budget;
+  const maxBatch=5,maxChars=420,maxParallel=5;
   const model=config.model||"Qwen/Qwen3-8B";
   const lang=/^(ZH-HANT|ZH-HK|ZH-TW|YUE)/i.test(target)?"Traditional Chinese":/^ZH/i.test(target)?"Simplified Chinese":String(target||"Simplified Chinese");
   const chunks=[];let current=[],size=0;
   for(let id=0;id<input.length;id++){
     const value=input[id];if(!active(value))continue;
-    if(current.length&&(current.length>=maxBatch||size+value.length>maxChars)){chunks.push(current);current=[];size=0;}
+    if(current.length&&(current.length>=(chunks.length===0&&total>maxBatch?3:maxBatch)||size+value.length>maxChars)){chunks.push(current);current=[];size=0;}
     current.push({id,text:value.replace(/\r?\n/g," ")});size+=value.length;
   }
   if(current.length)chunks.push(current);
-  let cursor=0,requests=0,translated=0,closed=false;
-  const emit=(cutoff)=>log("[AppleAI] FITNESS_FAST_SUMMARY cues="+total+" batches="+chunks.length+" requests="+requests+" translated="+translated+" fallback="+(total-translated)+" cutoff="+(cutoff?1:0)+" ms="+(Date.now()-started));
+  let cursor=0,requests=0,translated=0,translatedCjk=0,closed=false;
+  const emit=(cutoff)=>log("[AppleAI] FITNESS_FAST_SUMMARY cues="+total+" batches="+chunks.length+" requests="+requests+" translated="+translated+" translatedCjk="+translatedCjk+" firstCues="+(chunks[0]?.length||0)+" firstTranslated="+(chunks[0]?.filter(x=>output[x.id]!==undefined).length||0)+" fallback="+(total-translated)+" cutoff="+(cutoff?1:0)+" budget="+budget+" concurrency="+maxParallel+" ms="+(Date.now()-started));
   log("[AppleAI] FRAGMENT cues="+total+" batches="+chunks.length);
   if(!/^sk-[A-Za-z0-9_-]+$/.test(config.key||"")){log("[AppleAI] INVALID_KEY");emit(false);return output;}
   if(!chunks.length){emit(false);return output;}
@@ -67,7 +67,7 @@ async function AppleAIFitnessTranslate(lines,source,target,config,request,log){
     if(closed||Date.now()>=deadline)return;
     let ok=0;
     for(const [index,value] of mapped){
-      if(value){output[items[index-1].id]=value;ok++;translated++;}
+      if(value){output[items[index-1].id]=value;ok++;translated++;if(/[\u3400-\u9fff]/.test(value))translatedCjk++;}
     }
     log("[AppleAI] "+(ok===items.length?"AI_OK":ok?"AI_PARTIAL":"CUE_FORMAT")+" cues="+items.length+" translated="+ok+" ms="+(Date.now()-began));
   }
