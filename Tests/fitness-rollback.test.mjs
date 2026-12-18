@@ -29,9 +29,9 @@ test("historical quality diagnostic add-on preserves original v100 translation a
  }
 });
 
-test("2.0.7 adds exactly two AliDNS host overrides without changing original V1.0.0 rules",()=>{
+test("active subscription exactly matches the original V1.0.0 fixture",()=>{
  const old=read("Tests/fixtures/fitness-v100.plugin"),active=read("Loon/DualSubs.Fitness.AI.plugin");
- const host='\n[Host]\nhls.itunes.apple.com = server:"223.5.5.5,223.6.6.6"\nhls-svod.itunes.apple.com = server:"223.5.5.5,223.6.6.6"\n\n[MITM]\n';
- assert.equal(active,old.replace("#!version = 1.0.0-fitness","#!version = 2.0.7-fitness").replace("可选直接上传脱敏诊断至私有 GitHub。","可选直接上传脱敏诊断至私有 GitHub。V2.0.7：仅指定阿里 DNS 给两条 HLS CDN 域名；原版字幕与日志不变。").replace("\n[MITM]\n",host));
- assert.doesNotMatch(active,/quality205\/|AppleOneQualityTrace|Fitness-CDN|AppleOneCDNAuto|\[General\]/);
+ assert.equal(active,old);
+ assert.match(active,/#!version = 1\.0\.0-fitness/);
+ assert.doesNotMatch(active,/quality205\/|AppleOneQualityTrace|Fitness-CDN|AppleOneCDNAuto|\[General\]|\[Host\]/);
 });

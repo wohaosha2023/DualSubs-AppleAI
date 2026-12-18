@@ -1,10 +1,10 @@
 #!name = Fitness+ AI 中文字幕（播放优先）
-#!desc = 只翻译原生 WebVTT 字幕，不添加轨道、不修改播放清单或视频地址。Fitness 内选择英文字幕。AI 翻译发送字幕文本至硅基流动；可选直接上传脱敏诊断至私有 GitHub。V2.0.7：仅指定阿里 DNS 给两条 HLS CDN 域名；原版字幕与日志不变。
+#!desc = 只翻译原生 WebVTT 字幕，不添加轨道、不修改播放清单或视频地址。Fitness 内选择英文字幕。AI 翻译发送字幕文本至硅基流动；可选直接上传脱敏诊断至私有 GitHub。
 #!homepage = https://github.com/wohaosha2023/DualSubs-AppleAI
 #!tag = Fitness+
 #!system = iOS,iPadOS
 #!date = 2026-12-18
-#!version = 2.0.7-fitness
+#!version = 1.0.0-fitness
 
 [Argument]
 AppleAIKey = input,"",tag=[AI] 硅基流动 API Key,desc=仅在 Loon 本地填写；请勿分享或提交。
@@ -26,10 +26,6 @@ response if ${AppleOneDeepTrace} == true && ${AppleOneDebugUpload} == true && ($
 response if ${AppleOneDeepTrace} == true && ${AppleOneDebugUpload} == true && (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/hls(?:-svod)?\.itunes\.apple\.com\/(?:itunes-assets\/[^?#]*|[^?#]+\.(?:m3u8|webvtt|vtt|m4s|mp4|m4v|m4a|aac|ts|cmfv|cmfa|m4f|mov))(?:[?#].*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-response.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 深度响应抽样", timeout=4, enable=${AppleOneDeepTrace}, requires_body=false
 cron "* * * * *" then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-probe.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness CDN 探测", timeout=10, enable=${AppleOneDeepTrace}
 network-changed then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-network.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 网络变化", timeout=6, enable=${AppleOneDeepTrace}
-
-[Host]
-hls.itunes.apple.com = server:"223.5.5.5,223.6.6.6"
-hls-svod.itunes.apple.com = server:"223.5.5.5,223.6.6.6"
 
 [MITM]
 hostname = hls.itunes.apple.com, hls-svod.itunes.apple.com
