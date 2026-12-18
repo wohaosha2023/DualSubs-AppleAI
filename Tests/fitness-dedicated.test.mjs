@@ -61,7 +61,7 @@ test("missing key, hung AI and hung upload all fail open within fixed budgets",a
  const upload=run({hangUpload:true});await new Promise(r=>setImmediate(r));assert.equal(upload.doneCalls.length,0);upload.advance(1800);assert.equal((await upload.result).body,expected);assert.equal(upload.doneCalls.length,1);
 });
 test("dedicated plugin scope only mutates native VTT; deep media probes off by default",()=>{
- const p=read("Loon/DualSubs.Fitness.AI.plugin"),rules=p.split("\n").filter(l=>l.startsWith("response if "));
+ const p=read("Tests/fixtures/fitness-v103.plugin"),rules=p.split("\n").filter(l=>l.startsWith("response if "));
  assert.match(p,/^hostname = hls\.itunes\.apple\.com, hls-svod\.itunes\.apple\.com$/m);
  assert.doesNotMatch(p,/\[(Rewrite|Rule)\]|iRingo|Composite|Master\.response/);
  assert.match(p,/AppleOneDeepTrace = switch,false/);assert.equal(rules.length,3);
