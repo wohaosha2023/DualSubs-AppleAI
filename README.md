@@ -4,6 +4,9 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
+- **Fitness+ 专用版 V1.0.0**（播放优先，独立订阅）：
+  `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`
+  原生英文字幕原位 AI 翻译，不改播放清单；使用时停用原合并候选版、稳定版和旧字幕插件。详见 [专用版说明](Docs/FITNESS_DEDICATED.md)。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：
@@ -27,7 +30,7 @@ Node.js 20+：
 npm run check
 ```
 
-构建器仅生成候选插件与对应脚本，不覆盖正式入口。候选插件内部脚本指向 main，避免依赖开发分支。保持第三方许可和原始文件。
+构建器生成候选版和 Fitness 独立插件与各自脚本，不覆盖正式入口。候选插件内部脚本指向 main，避免依赖开发分支。保持第三方许可和原始文件。
 
 ### Fitness 播放优先（V6.1.6 算法）
 

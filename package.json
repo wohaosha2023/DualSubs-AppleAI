@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node src/config/build-candidate.mjs",
     "test": "node --test Tests/*.test.mjs",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm run build:fitness && npm test",
+    "build:fitness": "node src/config/build-fitness.mjs"
   }
 }
-

@@ -1,0 +1,31 @@
+#!name = Fitness+ AI 中文字幕（播放优先）
+#!desc = 只翻译原生 WebVTT 字幕，不添加轨道、不修改播放清单或视频地址。Fitness 内选择英文字幕。AI 翻译发送字幕文本至硅基流动；可选直接上传脱敏诊断至私有 GitHub。
+#!homepage = https://github.com/wohaosha2023/DualSubs-AppleAI
+#!tag = Fitness+
+#!system = iOS,iPadOS
+#!date = 2026-12-18
+#!version = 1.0.0-fitness
+
+[Argument]
+AppleAIKey = input,"",tag=[AI] 硅基流动 API Key,desc=仅在 Loon 本地填写；请勿分享或提交。
+AppleAIModel = input,"Qwen/Qwen3-8B",tag=[AI] 模型 ID,desc=选择可用的低延迟模型。
+AppleAIRoute = input,"DIRECT",tag=[AI] API 网络策略,desc=DIRECT 直连；Current 当前路由；或指定策略组。
+Languages[1] = select,"ZH","ZH-HANS","ZH-HANT","ZH-HK","ZH-TW",tag=[字幕] 中文语言,desc=设置 AI 翻译语言。
+Position = select,"Reverse","Forward",tag=[字幕] 英文位置,desc=Reverse 中文在上；Forward 中文在下。
+ShowOnly = switch,false,tag=[字幕] 只显示中文,desc=翻译失败仍显示英文。
+AppleOneDebugUpload = switch,false,tag=[调试] 自动上传 GitHub,desc=仅上传脱敏信息至私有日志仓库；失败直接丢弃。
+AppleOneDebugRepo = input,"wohaosha2023/DualSubs-AppleAI-Logs",tag=[调试] 私有日志仓库,desc=owner/repo。
+AppleOneDebugToken = input,"",tag=[调试] GitHub Fine-grained Token,desc=仅授予日志仓库 Contents 读写权限；不要分享。
+AppleOneDeepTrace = switch,false,tag=[调试] 深度网络诊断,desc=默认关闭以优先保障播放；开启后增加共享 CDN 抽样与探测。
+
+[Script]
+generic then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/self-test.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness GitHub 上传自检", timeout=20
+response if ${request.method} == "GET" && ${response.status} == 200 && ${url} ~= /^https?:\/\/hls(?:-svod)?\.itunes\.apple\.com\/itunes-assets\/[^?#]+\.(?:webvtt|vtt)(?:[?#].*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/translate.js", {${AppleAIKey}, ${AppleAIModel}, ${AppleAIRoute}, ${Languages[1]}, ${Position}, ${ShowOnly}, ${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 原生字幕 AI 翻译", timeout=10, requires_body=true
+request if ${AppleOneDeepTrace} == true && ${AppleOneDebugUpload} == true && (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/hls(?:-svod)?\.itunes\.apple\.com\/(?:itunes-assets\/[^?#]*|[^?#]+\.(?:m3u8|webvtt|vtt|m4s|mp4|m4v|m4a|aac|ts|cmfv|cmfa|m4f|mov))(?:[?#].*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-request.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 深度请求抽样", timeout=4, enable=${AppleOneDeepTrace}, requires_body=false
+response if ${AppleOneDeepTrace} == true && ${AppleOneDebugUpload} == true && (${request.method} == "GET" || ${request.method} == "HEAD") && ${response.status} == 200 && ${url} ~= /^https?:\/\/hls(?:-svod)?\.itunes\.apple\.com\/[^?#]+\.m3u8(?:[?#].*)?$/i && ${response.header['Content-Type']} ~= /mpegurl/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-playlist.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 清单只读诊断", timeout=5, enable=${AppleOneDeepTrace}, requires_body=true
+response if ${AppleOneDeepTrace} == true && ${AppleOneDebugUpload} == true && (${request.method} == "GET" || ${request.method} == "HEAD") && ${url} ~= /^https?:\/\/hls(?:-svod)?\.itunes\.apple\.com\/(?:itunes-assets\/[^?#]*|[^?#]+\.(?:m3u8|webvtt|vtt|m4s|mp4|m4v|m4a|aac|ts|cmfv|cmfa|m4f|mov))(?:[?#].*)?$/i then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-response.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 深度响应抽样", timeout=4, enable=${AppleOneDeepTrace}, requires_body=false
+cron "* * * * *" then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-probe.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness CDN 探测", timeout=10, enable=${AppleOneDeepTrace}
+network-changed then script("https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Scripts/Fitness/v100/deep-network.js", {${AppleOneDeepTrace}, ${AppleOneDebugUpload}, ${AppleOneDebugRepo}, ${AppleOneDebugToken}}) with tag="Fitness 网络变化", timeout=6, enable=${AppleOneDeepTrace}
+
+[MITM]
+hostname = hls.itunes.apple.com, hls-svod.itunes.apple.com
