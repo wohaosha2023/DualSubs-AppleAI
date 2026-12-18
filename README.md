@@ -4,9 +4,9 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- **Fitness+ 专用版 V1.0.0（回归，订阅 V2.0.6）**：
+- **Fitness+ 专用版 V1.0.0 + 阿里 DNS（订阅 V2.0.7）**：
   https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin
-  V2.0.5 新增只读画质诊断后实机反馈明显卡顿，停止该实验及自动 CDN 切换计划。恢复 v100 原始翻译、MITM 和所有原始规则；仅订阅版本和说明文字不同，保留 AI 字幕及直接上传，无新增本地缓存。更新后确认“V2.0.6 回归 V1.0.0 原版”，重启 Loon 并重新进入 Fitness。原始偶发重复字幕和画质问题仍需独立评估。
+  在 V2.0.6 回归基础上，仅为 hls.itunes.apple.com、hls-svod.itunes.apple.com 添加 Host 指定 阿里公共 DNS 223.5.5.5、223.6.6.6。原翻译、日志直传、MITM、分流规则不变，不新增探测或脚本缓存，不改变全局 DNS；若由代理节点远端解析，则不能保证本地 DNS 生效。固定 [V2.0.6 回归订阅](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/b581d2c29278f73ea5a7c1f743d26d60eac03f71/Loon/DualSubs.Fitness.AI.plugin) 保留。配置只针对 CDN 域名，其他使用相同域名的 Apple 服务也可能受影响。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：

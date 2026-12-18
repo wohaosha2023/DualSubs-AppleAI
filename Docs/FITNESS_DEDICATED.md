@@ -1,5 +1,9 @@
 # Fitness+ V1.0.0（播放优先）
 
+## 当前 V2.0.7
+
+在 V2.0.6 原版回归基础上，仅增加两个 HLS CDN 的 Host 指定阿里 DNS：223.5.5.5、223.6.6.6。不变更全局 DNS、MITM、分流策略、AI 或直传逻辑，也不新增检测。若代理远端解析或主配置覆盖本地 Host，不能保证使用阿里 DNS。用户更新后应重启 Loon 并重进 Fitness；不能保证画质改善。
+
 ## 原版恢复
 
 V2.0.5 [画质只读诊断](FITNESS_QUALITY.md) 实机反馈明显卡顿，现主订阅 V2.0.6 恢复原 V1.0.0，撤掉新增清单诊断及 CDN 定时探测，自动切换未实施。V2.0.4 保留为 [固定版本](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/6f2b672ec36252a25023dddac45dda60c4f58944/Loon/DualSubs.Fitness.AI.plugin)。
