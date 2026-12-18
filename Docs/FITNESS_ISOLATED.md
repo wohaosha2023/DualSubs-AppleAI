@@ -1,6 +1,8 @@
-# Fitness+ V2.0.1 独立字幕通道（已停止默认发布的历史实验）
+# Fitness+ V2.0.0 独立字幕通道（重测）
 
-V2.0.1 实机反馈仍然只有英文且卡顿，因此主订阅已回退至原 V1.0.0 实现（V2.0.2 订阅版本号）。以下描述仅为历史。主订阅地址：`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`。
+当前主订阅重新恢复原 V2.0.0，只有元数据版本号 2.0.3-fitness 不同，全部 v200 脚本保持原始内容；日志标记仍为 2.0.0-fitness。两个共享 CDN 均排除 MITM。此前 V1.0.0 回退后先无中文字幕，重启 Loon 与 Fitness 后恢复翻译，因此不能排除旧连接或配置影响此前 V2 测试。重测前须完全关闭并重开 Loon VPN、退出并重进 Fitness，确保新配置生效。主订阅：`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`。
+
+以下 V2.0.1 兼容修改为历史描述；当前 **不启用** hls.itunes.apple.com 的 MITM。原 V2.0.0 完整说明见 [固定提交](https://github.com/wohaosha2023/DualSubs-AppleAI/blob/bb879c9860243f78e10102ef4201c4bc655d7c42/Docs/FITNESS_ISOLATED.md)。
 
 ## V2.0.1 修复
 

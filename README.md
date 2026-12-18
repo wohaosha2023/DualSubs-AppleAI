@@ -4,9 +4,9 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- **Fitness+ 专用版 V2.0.2（原 V1.0.0 完整回退）**：
+- **Fitness+ 专用版 V2.0.0（严格隔离重测，订阅版本号 V2.0.3）**：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`
-  订阅仅提升版本号，插件其余内容和原始 v100 全部脚本相同，保留 AI 中英字幕、直接上传脱敏日志、不增加设备缓存。V1.0.0 偶发重复字幕尚未解决，且未验证长时间播放稳定；不再默认发布 V2 独立通道实验版。详见 [回退说明](Docs/FITNESS_DEDICATED.md)。
+  完整恢复原 V2.0.0 的规则和 v200 脚本，仅更新订阅元数据；两条共享音视频 CDN 显式排除 MITM，保留 AI 翻译、GitHub 直传，不添加设备缓存。更新后先重启 Loon VPN，再彻底退出并重新进入 Fitness。旧 V1.0.0 恢复版可从 [固定提交](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/765cb7bcc99b468646ef369e63cb513383083a39/Loon/DualSubs.Fitness.AI.plugin) 回退。独立字幕通道仍待实机验证。详见 [说明](Docs/FITNESS_ISOLATED.md)。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：
