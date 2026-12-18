@@ -2,11 +2,18 @@
 function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  const started=Date.now(),events=[],counts={},limit=240;
  let dropped=0,finished=false;
- const keys=["AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"],args={};
- // Loon may supply an object or a query-form string. Never forward diagnostic credentials to the upstream script.
+ const keys=["AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"],args={},manual=source==="self-test";
  const original=typeof $argument==="undefined"?undefined:$argument;
- if(typeof original==="string"){
-  const decode=v=>{try{return decodeURIComponent(v.replace(/\+/g," ")).replace(/"/g,"");}catch(_){return v.replace(/"/g,"");}};
+ // Work on a separate argument copy; the Loon runtime may supply a read-only snapshot.
+ let filtered=original;
+ const decode=v=>{try{return decodeURIComponent(v.replace(/\+/g," ")).replace(/"/g,"");}catch(_){return v.replace(/"/g,"");}};
+ let objectInput=original;
+ if(typeof original==="string"&&/^\s*\{/.test(original)){try{objectInput=JSON.parse(original);}catch(_){}}
+ if(objectInput&&typeof objectInput==="object"&&!Array.isArray(objectInput)){
+  const pairs=Object.entries(objectInput);
+  for(const [k,v] of pairs)if(keys.includes(k)||/^[A-Za-z][A-Za-z0-9_]*(?:\[\d+\])?$/.test(k))args[k]=v;
+  filtered=Object.fromEntries(pairs.filter(([k])=>!keys.includes(k)));
+ }else if(typeof original==="string"){
   const leading=original.startsWith("?")?"?":"",remaining=[];
   for(const pair of original.replace(/^\?/,"").split("&")){
    if(!pair)continue;
@@ -14,17 +21,19 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
    if(keys.includes(k))args[k]=v;
    else {remaining.push(pair);if(/^[A-Za-z][A-Za-z0-9_]*(?:\[\d+\])?$/.test(k))args[k]=v;}
   }
-  if(source==="movie-window"||source==="master-request"){
-   globalThis.$argument=Object.fromEntries(Object.entries(args).filter(([k])=>!keys.includes(k)));
-  }else globalThis.$argument=leading+remaining.join("&");
- }else if(original&&typeof original==="object"){
-  for(const k of Object.keys(original))args[k]=original[k];
-  for(const k of keys)delete original[k];
+  filtered=source==="movie-window"||source==="master-request"?Object.fromEntries(Object.entries(args).filter(([k])=>!keys.includes(k))):leading+remaining.join("&");
  }
- const enabled=String(args.AppleOneDebugUpload)==="true",target=String(args.AppleOneDebugRepo||"").trim(),token=String(args.AppleOneDebugToken||"").trim();
+ const rawEnabled=args.AppleOneDebugUpload,enabled=rawEnabled===true||String(rawEnabled).trim().toLowerCase()==="true",disabled=rawEnabled===false||String(rawEnabled).trim().toLowerCase()==="false";
+ const target=String(args.AppleOneDebugRepo||"").trim(),token=String(args.AppleOneDebugToken||"").trim();
  for(const k of keys)delete args[k];
- const active=enabled&&/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(target)&&/^github_pat_[A-Za-z0-9_]+$/.test(token);
- const print=s=>{try{nativeConsole.log(s);}catch(_){}};
+ const configCode=!enabled?(disabled?"DISABLED":"ARGUMENT_MISSING_OR_INVALID"):!target?"REPO_MISSING":!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(target)?"REPO_FORMAT_INVALID":!token?"TOKEN_MISSING":!/^github_pat_[A-Za-z0-9_]+$/.test(token)?"TOKEN_FORMAT_INVALID":null;
+ const active=configCode===null;
+ const print=s=>{try{nativeConsole.log("[AppleOne Debug] "+source+" "+s);}catch(_){}};
+ if(enabled||manual||!disabled)print("START "+(configCode||"CONFIG_OK"));
+ const manualResult=code=>{
+  const explain={UPLOADED:"已写入私有日志仓库。请检查 GitHub 的 Logs 目录。",DISABLED:"请先开启自动上传 GitHub。",ARGUMENT_MISSING_OR_INVALID:"Loon 没有传入有效的诊断开关，请刷新插件并重载配置。",REPO_MISSING:"没有收到日志仓库参数。",REPO_FORMAT_INVALID:"日志仓库必须填写 owner/repo。",TOKEN_MISSING:"没有收到 Token，请检查本地插件设置。",TOKEN_FORMAT_INVALID:"Token 格式不符合 Fine-grained Token 要求。",PRIVATE_REPO_REQUIRED:"目标仓库未通过私有仓库检查。",REPO_CHECK_FAILED_401:"GitHub 拒绝认证，请检查 Token 是否仍有效。",REPO_CHECK_FAILED_404:"GitHub 无法读取目标仓库，请检查仓库选择和 Token 权限。",UPLOAD_FAILED_403:"GitHub 拒绝写入，请检查 Contents 读写授权和接口限额。",UPLOAD_DEADLINE:"GitHub 请求超过自检时间上限。"};
+  return {title:"AppleOne GitHub 自检："+(code==="UPLOADED"?"成功":"未成功"),content:code+"\n"+(explain[code]||"请将状态码发给我排查，不要提供 Token。")};
+ };
  const status=v=>{const m=String(v??"").match(/^(?:HTTP\/[\d.]+\s+)?([1-5]\d\d)(?:\s|$)/);return m?Number(m[1]):undefined;};
  function record(x){if(active&&!finished){if(events.length<limit)events.push({ms:Date.now()-started,...x});else dropped++;}}
  function urlInfo(value){
@@ -79,24 +88,25 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  function base64(s){const bytes=encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16))),a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let out="";for(let i=0;i<bytes.length;i+=3){const x=bytes.charCodeAt(i),y=i+1<bytes.length?bytes.charCodeAt(i+1):0,z=i+2<bytes.length?bytes.charCodeAt(i+2):0,n=(x<<16)|(y<<8)|z;out+=a[n>>18]+a[(n>>12)&63]+(i+1<bytes.length?a[(n>>6)&63]:"=")+(i+2<bytes.length?a[n&63]:"=");}return out;}
  function done(...values){
   if(finished)return;
-  if(!active){finished=true;if(enabled)print("[AppleOne Debug] CONFIG_REQUIRED");return nativeDone(...values);}
-  const v=values[0]||{},r=v.response||v,report={schema:2,version:"6.1.2-candidate",source,time:new Date(started).toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,after:{status:status(r.statusCode??r.status),body:bodyInfo(r.body),hasHeaders:!!r.headers,hasURL:!!r.url,synthetic:!!v.response,bodyReturned:Object.prototype.hasOwnProperty.call(r,"body")},counts,dropped,events};
+  if(!active){finished=true;if(enabled||manual||!disabled)print(configCode);return manual?nativeDone(manualResult(configCode)):nativeDone(...values);}
+  const v=values[0]||{},r=v.response||v,report={schema:2,version:"6.1.3-candidate",source,time:new Date(started).toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,after:{status:status(r.statusCode??r.status),body:bodyInfo(r.body),hasHeaders:!!r.headers,hasURL:!!r.url,synthetic:!!v.response,bodyReturned:Object.prototype.hasOwnProperty.call(r,"body")},counts,dropped,events};
   finished=true;let sent=false;
-  const finish=code=>{if(sent)return;sent=true;print("[AppleOne Debug] "+code);nativeDone(...values);};
+  const finish=code=>{if(sent)return;sent=true;print(code);if(manual)nativeDone(manualResult(code));else nativeDone(...values);};
   const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"User-Agent":"AppleOne-Loon-Diagnostics","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
   const base="https://api.github.com/repos/"+target,stamp=new Date(started).toISOString().replace(/[:.]/g,"-"),path="Logs/"+stamp.slice(0,10)+"/"+stamp+"-"+source+"-"+Math.random().toString(36).slice(2,12)+".json";
   try{
-   nativeHTTP.get({url:base,headers,timeout:1400,"auto-redirect":false,"auto-cookie":false,insecure:false},(err,r,data)=>{
+   nativeHTTP.get({url:base,headers,timeout:manual?5000:1400,"auto-redirect":false,"auto-cookie":false,insecure:false},(err,r,data)=>{
     if(sent)return;
     let meta;try{meta=JSON.parse(data);}catch(_){}
     const sc=status(r?.statusCode??r?.status);
-    if(err)return finish("REPO_CHECK_NETWORK");
-    if(sc!==200)return finish("REPO_CHECK_FAILED_"+(sc||"UNKNOWN"));
+    if(sc&&sc!==200)return finish("REPO_CHECK_FAILED_"+sc);
+    if(err)return finish("REPO_CHECK_NETWORK_"+errorType(err).toUpperCase());
+    if(sc!==200)return finish("REPO_CHECK_FAILED_UNKNOWN");
     if(meta?.private!==true||String(meta?.full_name).toLowerCase()!==target.toLowerCase())return finish("PRIVATE_REPO_REQUIRED");
-    try{nativeHTTP.put({url:base+"/contents/"+path,headers,timeout:1800,"auto-redirect":false,"auto-cookie":false,insecure:false,body:JSON.stringify({message:"Apple One diagnostic "+source,content:base64(JSON.stringify(report))})},(e,r)=>finish(!e&&status(r?.statusCode??r?.status)===201?"UPLOADED":"UPLOAD_FAILED_"+(status(r?.statusCode??r?.status)||"NETWORK")));}catch(_){finish("UPLOAD_FAILED");}
+    try{nativeHTTP.put({url:base+"/contents/"+path,headers,timeout:manual?6000:1800,"auto-redirect":false,"auto-cookie":false,insecure:false,body:JSON.stringify({message:"Apple One diagnostic "+source,content:base64(JSON.stringify(report))})},(e,r)=>finish(!e&&status(r?.statusCode??r?.status)===201?"UPLOADED":"UPLOAD_FAILED_"+(status(r?.statusCode??r?.status)||"NETWORK")));}catch(_){finish("UPLOAD_FAILED");}
    });
-   if(!sent)setTimeout(()=>finish("UPLOAD_DEADLINE"),3500);
+   if(!sent)setTimeout(()=>finish("UPLOAD_DEADLINE"),manual?12000:3500);
   }catch(_){finish("UPLOAD_FAILED");}
  }
- return {done,console:wrappedConsole,http:wrappedHTTP,exception:e=>{record({event:"script_exception",kind:errorType(e)});done({});}};
+ return {argument:filtered,done,console:wrappedConsole,http:wrappedHTTP,exception:e=>{record({event:"script_exception",kind:errorType(e)});done({});}};
 }
