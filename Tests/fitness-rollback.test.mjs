@@ -14,8 +14,8 @@ test("v1.0.2 has exactly the v1.0.0 execution code, only report version differs"
  assert.match(plugin,/^hostname = hls\.itunes\.apple\.com, hls-svod\.itunes\.apple\.com$/m);
 });
 
-test("active quality diagnostic add-on preserves original v100 translation and MITM",()=>{
- const original=read("Tests/fixtures/fitness-v100.plugin"),active=read("Loon/DualSubs.Fitness.AI.plugin");
+test("historical quality diagnostic add-on preserves original v100 translation and MITM",()=>{
+ const original=read("Tests/fixtures/fitness-v100.plugin"),active=read("Tests/fixtures/fitness-v205.plugin");
  // Strip only additive diagnostics and subscription metadata.
  const restored=active.replace("#!version = 2.0.5-fitness","#!version = 1.0.0-fitness")
   .replace("画质只读诊断 V2.0.5：清单码率与 CDN 独立探测，不读取音视频分片。","")
@@ -27,4 +27,10 @@ test("active quality diagnostic add-on preserves original v100 translation and M
   const src=read("Scripts/Fitness/v100/"+name+".js");
   assert.doesNotMatch(src,/\$persistentStore|\$prefs|localStorage|sessionStorage/);
  }
+});
+
+test("active subscription 2.0.6 restores V1.0.0 rules and original scripts; no new quality or automatic routes",()=>{
+ const old=read("Tests/fixtures/fitness-v100.plugin"),active=read("Loon/DualSubs.Fitness.AI.plugin");
+ assert.equal(active,old.replace("#!version = 1.0.0-fitness","#!version = 2.0.6-fitness").replace("可选直接上传脱敏诊断至私有 GitHub。","可选直接上传脱敏诊断至私有 GitHub。V2.0.6 回归 V1.0.0 原版；已移除画质清单诊断和 CDN 定时探测。"));
+ assert.doesNotMatch(active,/quality205\/|AppleOneQualityTrace|Fitness-CDN|AppleOneCDNAuto/);
 });

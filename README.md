@@ -4,9 +4,9 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- **Fitness+ 专用版 V1.0.0 + 画质只读诊断（订阅 V2.0.5）**：
+- **Fitness+ 专用版 V1.0.0（回归，订阅 V2.0.6）**：
   https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin
-  原 V1.0.0 AI 翻译脚本、现有 MITM 及原有规则全部不变；在自动上传开启且深度诊断关闭时新增清单档位观察与独立 CDN HEAD 延迟探测。只读清单、不读取或拦截音视频分片、不新增设备缓存；清单报告限时 750ms，不能保证零延迟，也不能测量实际视频分片下载吞吐量。详见 [画质诊断说明](Docs/FITNESS_QUALITY.md)。
+  V2.0.5 新增只读画质诊断后实机反馈明显卡顿，停止该实验及自动 CDN 切换计划。恢复 v100 原始翻译、MITM 和所有原始规则；仅订阅版本和说明文字不同，保留 AI 字幕及直接上传，无新增本地缓存。更新后确认“V2.0.6 回归 V1.0.0 原版”，重启 Loon 并重新进入 Fitness。原始偶发重复字幕和画质问题仍需独立评估。
 - 合并候选版 V6.1.7（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：

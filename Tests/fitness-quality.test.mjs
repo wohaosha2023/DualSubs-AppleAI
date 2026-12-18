@@ -40,7 +40,7 @@ test("independent probe only HEADs known roots; no media downloads, no raw heade
  const slow=run("probe",{hangHead:true});slow.advance(2600);await slow.result;assert.equal(slow.done.length,1);
 });
 test("new rules are manifest-only and cron; v100 translation remains byte-identical; no persistence",()=>{
- const p=read("Loon/DualSubs.Fitness.AI.plugin"),old=read("Tests/fixtures/fitness-v100.plugin");
+ const p=read("Tests/fixtures/fitness-v205.plugin"),old=read("Tests/fixtures/fitness-v100.plugin");
  assert.equal(p.split("\n").find(l=>l.includes("v100/translate.js")),old.split("\n").find(l=>l.includes("v100/translate.js")));
  assert.equal(p.match(/^hostname = (.*)$/m)[1],old.match(/^hostname = (.*)$/m)[1]);
  const lines=p.split("\n").filter(l=>l.includes("quality205/"));assert.equal(lines.length,2);assert.ok(lines[0].startsWith("response if "));assert.ok(lines[1].startsWith("cron "));

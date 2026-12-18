@@ -2,7 +2,7 @@
 
 ## 原版恢复
 
-当前主订阅 V2.0.5 保持本页 V1.0.0 翻译实现不变，附加 [画质只读诊断](FITNESS_QUALITY.md)。V2.0.4 保留为 [固定版本](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/6f2b672ec36252a25023dddac45dda60c4f58944/Loon/DualSubs.Fitness.AI.plugin)。
+V2.0.5 [画质只读诊断](FITNESS_QUALITY.md) 实机反馈明显卡顿，现主订阅 V2.0.6 恢复原 V1.0.0，撤掉新增清单诊断及 CDN 定时探测，自动切换未实施。V2.0.4 保留为 [固定版本](https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/6f2b672ec36252a25023dddac45dda60c4f58944/Loon/DualSubs.Fitness.AI.plugin)。
 
 V1.0.0 重启 Loon 后收到两份翻译日志，合计 48/48 条成功。V2.0.0 完整恢复后再次重启测试，仍报告卡顿和无中文，GitHub 无该版本播放日志。现恢复原 V1.0.0 规则与全部脚本，只有订阅版本号提升为 2.0.4，日志仍标记 1.0.0-fitness。更新后必须断开并重新连接 Loon VPN，再退出并重新进入 Fitness。重复字幕尚未解决，长时间稳定性仍待验证。
 
