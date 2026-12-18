@@ -4,7 +4,7 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- 合并候选版 V6.1.3（iRingo TV + DualSubs，测试入口）：
+- 合并候选版 V6.1.4（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/AppleOne.Direct.list`

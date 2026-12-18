@@ -7,7 +7,12 @@ export const debugSources={
  "Scripts/Translate.AppleAI.v54.bundle.js":"fitness-translate"
 };
 const baseURL="https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/";
-export const debugDir="Scripts/Debug/v613/";
+export const debugDir="Scripts/Debug/v614/";
+export const fitnessExternalSources={
+ "fitness-master-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
+ "fitness-subtitle-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
+ "fitness-composite":"vendor/DualSubs-Universal-v1.8.3/Composite.Subtitles.response.bundle.js"
+};
 const names=["AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"];
 const refs=names.map(n=>"$"+"{"+n+"}").join(", ");
 export function instrument(source,name,helper){
@@ -18,14 +23,25 @@ export function instrument(source,name,helper){
 export function selfTest(helper){
  return helper+'\nappleOneDebugWrap("self-test",$done,console,$httpClient).done({});\n';
 }
+export function mediaError(helper){
+ return helper+'\nappleOneDebugWrap("apple-media-error",$done,console,$httpClient).done({});\n';
+}
 export function patchPlugin(plugin){
  const options='AppleOneDebugUpload = switch,false,tag=[调试] 自动上传 GitHub,desc=仅上传至私有仓库；失败不保存本地或重试。\nAppleOneDebugRepo = input,"wohaosha2023/DualSubs-AppleAI-Logs",tag=[调试] 私有日志仓库,desc=owner/repo，必须为私有仓库。\nAppleOneDebugToken = input,"",tag=[调试] GitHub Fine-grained Token,desc=只授予日志仓库 Contents 读写权限；不要分享或提交 Token。\n';
  plugin=plugin.replace("[Argument]\n","[Argument]\n"+options);
  const manual='generic then script("'+baseURL+debugDir+'self-test.js", {'+refs+'}) with tag="AppleOne GitHub 上传自检", timeout=20, img_url="checkmark.shield.system"';
  plugin=plugin.replace("[Script]\n","[Script]\n"+manual+"\n");
+ // Observe only HTTP error headers for recognizable media extensions on existing MITM Apple CDN hosts.
+ // Never request media bodies or add an MITM hostname. Normal 200/206 media does not run this script.
+ const failures=[400,401,403,404,408,410,416,425,429,451,500,502,503,504].map(n=>"${response.status} == "+n).join(" || ");
+ const mediaPattern=String.raw`^https?:\/\/(?:hls(?:-svod)?\.itunes\.apple\.com|vod-[a-z0-9-]+\.tv\.apple\.com)\/[^?#]+\.(?:m4s|mp4|m4v|m4a|aac|ts|cmfv|cmfa)(?:[?#].*)?$`;
+ const media='response if ${url} ~= /'+mediaPattern+'/i && ('+failures+') then script("'+baseURL+debugDir+'apple-media-error.js", {'+refs+'}) with enable=${AppleOneDebugUpload}, tag="AppleOne Media HTTP Error", timeout=5, requires_body=false';
+ plugin=plugin.replace("[MITM]\n",media+"\n\n[MITM]\n");
  return plugin.split("\n").map(line=>{
-  const p=Object.keys(debugSources).find(p=>line.includes(baseURL+p));if(!p)return line;
-  const url=baseURL+debugDir+debugSources[p]+".js";
+  const p=Object.keys(debugSources).find(p=>line.includes(baseURL+p));
+  const external=line.includes("DualSubs.Fitness.M3U8.Master.response")?"fitness-master-manifest":line.includes("DualSubs.Fitness.M3U8.Subtitles.response")?"fitness-subtitle-manifest":line.includes("DualSubs.Fitness.Composite.Subtitles.response")?"fitness-composite":null;
+  if(!p&&!external)return line;
+  const url=baseURL+debugDir+(p?debugSources[p]:external)+".js";
   if(line.includes(" then script(")){
    line=line.replace(baseURL+p,url);
    if(line.includes('", {'))line=line.replace(/\}\) with /,", "+refs+"}) with ");
