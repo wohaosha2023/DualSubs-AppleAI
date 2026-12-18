@@ -7,7 +7,7 @@ export const debugSources={
  "Scripts/Translate.AppleAI.v54.bundle.js":"fitness-translate"
 };
 const baseURL="https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/";
-export const debugDir="Scripts/Debug/v614/";
+export const debugDir="Scripts/Debug/v615/";
 export const fitnessExternalSources={
  "fitness-master-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
  "fitness-subtitle-manifest":"vendor/DualSubs-Universal-v1.8.3/Manifest.response.bundle.js",
@@ -15,6 +15,11 @@ export const fitnessExternalSources={
 };
 const names=["AppleOneDebugUpload","AppleOneDebugRepo","AppleOneDebugToken"];
 const refs=names.map(n=>"$"+"{"+n+"}").join(", ");
+export function patchFitnessTranslation(source,fast){
+ const needle="if(AppleAIConfig.mode!=='Google')return AppleAITranslate(n,s,r,AppleAIConfig,AppleAIRequest,t.log);";
+ if(source.split(needle).length!==2)throw new Error("Fitness translation dispatch changed");
+ return source.replace(needle,"if(AppleAIConfig.mode==='AI')return AppleAIFitnessTranslate(n,s,r,AppleAIConfig,AppleAIRequest,t.log);"+needle)+"\n"+fast;
+}
 export function instrument(source,name,helper){
  // Capture sanitized arguments in local scope rather than editing or trusting a mutable global.
  const code=source.replaceAll("globalThis.$httpClient","$httpClient").replaceAll("globalThis.$argument","$argument");

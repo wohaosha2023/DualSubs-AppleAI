@@ -28,6 +28,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  for(const k of keys)delete args[k];
  const configCode=!enabled?(disabled?"DISABLED":"ARGUMENT_MISSING_OR_INVALID"):!target?"REPO_MISSING":!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(target)?"REPO_FORMAT_INVALID":!token?"TOKEN_MISSING":!/^github_pat_[A-Za-z0-9_]+$/.test(token)?"TOKEN_FORMAT_INVALID":null;
  const active=configCode===null;
+ const fastAI=source==="fitness-translate"&&String(args.AppleAIMode)==="AI";
  const print=s=>{try{nativeConsole.log("[AppleOne Debug] "+source+" "+s);}catch(_){}};
  if(enabled||manual||!disabled)print("START "+(configCode||"CONFIG_OK"));
  const manualResult=code=>{
@@ -70,7 +71,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  function errorType(e){const s=String(e?.message??e??"");return /timeout|timed out|超时/i.test(s)?"timeout":/SyntaxError|JSON|parse/i.test(s)?"parse":/TypeError/i.test(s)?"type":/ReferenceError/i.test(s)?"reference":/network|connect|dns/i.test(s)?"network":"other";}
  const req=typeof $request==="object"&&$request?$request:{},res=typeof $response==="object"&&$response?$response:undefined;
  const method=v=>/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(String(v))?String(v).toUpperCase():undefined;
- const originalBody=active?res?.body??req.body:undefined;
+ const originalBody=active||fastAI?res?.body??req.body:undefined;
  function headerInfo(headers){
   const h={};for(const [k,v] of Object.entries(headers||{}))h[k.toLowerCase()]=v;
   const length=String(h["content-length"]??""),ct=String(h["content-type"]??"").toLowerCase();
@@ -103,7 +104,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  }
  const safeArgs={};
  for(const k of ["AppleAIMode","AppleAIMovieMode","AppleAIV6Split","AppleAIV6GoogleFallback","AppleOneMasterRefresh","ShowOnly","Position","LogLevel","iRingoLogLevel","iRingoThirdParty","iRingoWorkaroundSSLPinning","Vendor"]){const v=args[k];if(typeof v==="boolean"||typeof v==="string"&&/^(AI|Google|Microsoft|Probe|API-Test|Chat-Test|true|false|Reverse|Forward|OFF|ERROR|WARN|INFO|DEBUG|ALL)$/i.test(v))safeArgs[k]=v;}
- const diagnosticCodes=new Set("AI_OK AI_PARTIAL API_REQUEST FRAGMENT_DEADLINE TIMEOUT NETWORK_ERROR CUE_FORMAT CUE_COUNT OUTPUT_LIMIT NO_CONTENT RESPONSE_JSON INVALID_MODE BATCH_SUMMARY ENDLIST FRAGMENT FRAGMENT_DONE FULL_TRACK_GOOGLE GOOGLE_FALLBACK GOOGLE_INVALID GOOGLE_SUMMARY INVALID_EXTINF INVALID_KEY MOVIE_AI_OK MOVIE_DEADLINE MOVIE_DONE MOVIE_FRAGMENT MOVIE_REQUEST NO_LONG_SEGMENT OTHER_BYTERANGE PLAYLIST PLAYLIST_ERROR PROBE_OK RANGE_MISMATCH RANGE_REQUEST RANGE_RESPONSE SEGMENT SEGMENT_LOG_TRUNCATED SKIP_TIMELINE_OR_TAGS SOURCE_CACHE_HIT SOURCE_CACHE_INVALID SOURCE_CACHE_MISS SOURCE_CACHE_WRITE_FAILED SOURCE_NOT_UTF8 SOURCE_SAVED SOURCE_URI_UNSUPPORTED SPLIT_FALLBACK SPLIT_OK START TAGS TIMEBASE UNEXPECTED_ERROR UNSUPPORTED_PLAYLIST_TAGS UNSUPPORTED_RANGE UNSUPPORTED_TIMEBASE UNSUPPORTED_VTT WINDOW WINDOW_ERROR".split(" "));
+ const diagnosticCodes=new Set("AI_OK AI_PARTIAL API_REQUEST FITNESS_FAST_SUMMARY FITNESS_HARD_FALLBACK FITNESS_STRUCTURE_FALLBACK FRAGMENT_DEADLINE TIMEOUT NETWORK_ERROR CUE_FORMAT CUE_COUNT OUTPUT_LIMIT NO_CONTENT RESPONSE_JSON INVALID_MODE BATCH_SUMMARY ENDLIST FRAGMENT FRAGMENT_DONE FULL_TRACK_GOOGLE GOOGLE_FALLBACK GOOGLE_INVALID GOOGLE_SUMMARY INVALID_EXTINF INVALID_KEY MOVIE_AI_OK MOVIE_DEADLINE MOVIE_DONE MOVIE_FRAGMENT MOVIE_REQUEST NO_LONG_SEGMENT OTHER_BYTERANGE PLAYLIST PLAYLIST_ERROR PROBE_OK RANGE_MISMATCH RANGE_REQUEST RANGE_RESPONSE SEGMENT SEGMENT_LOG_TRUNCATED SKIP_TIMELINE_OR_TAGS SOURCE_CACHE_HIT SOURCE_CACHE_INVALID SOURCE_CACHE_MISS SOURCE_CACHE_WRITE_FAILED SOURCE_NOT_UTF8 SOURCE_SAVED SOURCE_URI_UNSUPPORTED SPLIT_FALLBACK SPLIT_OK START TAGS TIMEBASE UNEXPECTED_ERROR UNSUPPORTED_PLAYLIST_TAGS UNSUPPORTED_RANGE UNSUPPORTED_TIMEBASE UNSUPPORTED_VTT WINDOW WINDOW_ERROR".split(" "));
  function capture(level,values){
   if(!active||finished)return;
   counts[level]=(counts[level]||0)+1;
@@ -111,7 +112,7 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
    if(typeof v!=="string"){if(v instanceof Error)record({event:"script_error",kind:errorType(v)});continue;}
    for(const line of v.split("\n")){
     const m=line.match(/\[Apple(?:AI(?: V6)?|One(?: V6\.1 Candidate)?(?: Master)?)\]\s+([A-Z][A-Z0-9_.-]{1,45})(?=\s|=|$)/);
-    if(m&&(diagnosticCodes.has(m[1])||/^(?:(CHAT|GOOGLE|SOURCE)_)?HTTP_[1-5]\d\d$/.test(m[1]))){const metrics={};for(const k of line.matchAll(/\b(cues|batches|tokens|ms|ok|failed|started|initial|retriedCues|missing|requests|index|translated|ai|google|segments|windows|sources|offset|total|duration|start|status|firstMs|conditional|uriLine|discontinuity)=(-?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s|,|$)/g))metrics[k[1]]=k[2].includes("/")?k[2]:Number(k[2]);record({event:"diagnostic",code:m[1],metrics});}
+    if(m&&(diagnosticCodes.has(m[1])||/^(?:(CHAT|GOOGLE|SOURCE)_)?HTTP_[1-5]\d\d$/.test(m[1]))){const metrics={};for(const k of line.matchAll(/\b(cues|batches|tokens|ms|ok|failed|started|initial|retriedCues|missing|requests|index|translated|fallback|cutoff|ai|google|segments|windows|sources|offset|total|duration|start|status|firstMs|conditional|uriLine|discontinuity)=(-?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s|,|$)/g))metrics[k[1]]=k[2].includes("/")?k[2]:Number(k[2]);record({event:"diagnostic",code:m[1],metrics});}
     else if(/(?:Error|Exception|❌|错误|异常)/i.test(line))record({event:"script_error_hint",kind:errorType(line)});
    }
   }
@@ -130,43 +131,78 @@ function appleOneDebugWrap(source,nativeDone,nativeConsole,nativeHTTP){
  function base64(s){const bytes=encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16))),a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let out="";for(let i=0;i<bytes.length;i+=3){const x=bytes.charCodeAt(i),y=i+1<bytes.length?bytes.charCodeAt(i+1):0,z=i+2<bytes.length?bytes.charCodeAt(i+2):0,n=(x<<16)|(y<<8)|z;out+=a[n>>18]+a[(n>>12)&63]+(i+1<bytes.length?a[(n>>6)&63]:"=")+(i+2<bytes.length?a[n&63]:"=");}return out;}
  function reportSnapshot(phase,values){
   const v=values?.[0]||{},r=v.response||v,returned=Object.prototype.hasOwnProperty.call(r,"body");
-  const report={schema:2,version:"6.1.4-candidate",source,runId,phase,time:new Date(started).toISOString(),observedAt:new Date().toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,counts:{...counts},dropped,httpStarted,httpEnded,httpPending:Math.max(0,httpStarted-httpEnded),events:events.slice()};
+  const report={schema:2,version:"6.1.5-candidate",source,runId,phase,time:new Date(started).toISOString(),observedAt:new Date().toISOString(),elapsedMs:Date.now()-started,before,settings:safeArgs,counts:{...counts},dropped,httpStarted,httpEnded,httpPending:Math.max(0,httpStarted-httpEnded),events:events.slice()};
   if(phase==="complete"){
    report.after={status:status(r.statusCode??r.status),body:bodyInfo(r.body),hasHeaders:!!r.headers,hasURL:!!r.url,synthetic:!!v.response,bodyReturned:returned};
    report.checks=returned?structureChecks(originalBody,r.body):{};
   }else report.watchdog={thresholdMs:watchMs,scriptStillRunning:true};
   return report;
  }
- const watchMs=({"fitness-master-manifest":3500,"fitness-subtitle-manifest":3500,"fitness-composite":6000,"fitness-translate":10000})[source];
- function upload(report,doneCallback,cancel=()=>false){
-  let sent=false;
-  const finish=code=>{if(sent)return;sent=true;doneCallback(code);};
-  const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"User-Agent":"AppleOne-Loon-Diagnostics","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
-  const base="https://api.github.com/repos/"+target,stamp=report.observedAt.replace(/[:.]/g,"-"),path="Logs/"+stamp.slice(0,10)+"/"+stamp+"-"+source+"-"+report.phase+"-"+runId+".json";
-  const media=source==="apple-media-error",budget=manual?12000:media?2500:3500,getTimeout=manual?5000:media?1000:1400,putTimeout=manual?6000:media?1300:1800;
+ const accelerated=source.startsWith("fitness-")||source==="apple-media-error";
+ const watchMs=({"fitness-master-manifest":3500,"fitness-subtitle-manifest":3500,"fitness-composite":6000,"fitness-translate":fastAI?undefined:10000})[source];
+ const budget=manual?12000:accelerated?1800:3500,getTimeout=manual?5000:1400,putTimeout=manual?6000:accelerated?1600:1800;
+ const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"User-Agent":"AppleOne-Loon-Diagnostics","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
+ const base="https://api.github.com/repos/"+target;
+ // One in-flight private-repository verification per invocation. No cross-request cache.
+ let repoChecking=false,repoResult,repoWaiters=[];
+ function checkRepo(callback){
+  if(repoResult!==undefined)return callback(repoResult);
+  repoWaiters.push(callback);if(repoChecking)return;
+  repoChecking=true;
+  const finish=code=>{if(repoResult!==undefined)return;repoResult=code;const waiters=repoWaiters;repoWaiters=[];for(const cb of waiters)try{cb(code);}catch(_){}};
   try{
    nativeHTTP.get({url:base,headers,timeout:getTimeout,"auto-redirect":false,"auto-cookie":false,insecure:false},(err,r,data)=>{
-    if(sent||cancel())return finish("WATCHDOG_SKIPPED");
     let meta;try{meta=JSON.parse(data);}catch(_){}
     const sc=status(r?.statusCode??r?.status);
     if(sc&&sc!==200)return finish("REPO_CHECK_FAILED_"+sc);
     if(err)return finish("REPO_CHECK_NETWORK_"+errorType(err).toUpperCase());
     if(sc!==200)return finish("REPO_CHECK_FAILED_UNKNOWN");
     if(meta?.private!==true||String(meta?.full_name).toLowerCase()!==target.toLowerCase())return finish("PRIVATE_REPO_REQUIRED");
+    return finish("PRIVATE_OK");
+   });
+  }catch(_){finish("UPLOAD_FAILED");}
+ }
+ if(active&&accelerated)checkRepo(()=>{}); // verify during subtitle processing, not after it.
+ function upload(report,doneCallback,cancel=()=>false){
+  let sent=false;
+  const finish=code=>{if(sent)return;sent=true;doneCallback(code);};
+  const stamp=report.observedAt.replace(/[:.]/g,"-"),path="Logs/"+stamp.slice(0,10)+"/"+stamp+"-"+source+"-"+report.phase+"-"+runId+".json";
+  try{
+   checkRepo(code=>{
+    if(sent||cancel())return finish("WATCHDOG_SKIPPED");
+    if(code!=="PRIVATE_OK")return finish(code);
     try{nativeHTTP.put({url:base+"/contents/"+path,headers,timeout:putTimeout,"auto-redirect":false,"auto-cookie":false,insecure:false,body:JSON.stringify({message:"Apple One diagnostic "+source+" "+report.phase,content:base64(JSON.stringify(report))})},(e,r)=>finish(!e&&status(r?.statusCode??r?.status)===201?"UPLOADED":"UPLOAD_FAILED_"+(status(r?.statusCode??r?.status)||"NETWORK")));}catch(_){finish("UPLOAD_FAILED");}
    });
    if(!sent)setTimeout(()=>finish("UPLOAD_DEADLINE"),budget);
   }catch(_){finish("UPLOAD_FAILED");}
  }
+ // If the upstream AI response script itself gets stuck outside the translator, fail open.
+ // Runs with upload off as well; after this point, do not let a late upstream result replace the original.
+ if(fastAI)try{setTimeout(()=>{if(!finished){record({event:"diagnostic",code:"FITNESS_HARD_FALLBACK",metrics:{ms:Date.now()-started}});done({});}},4800);}catch(_){}
  // A slow script may never reach $done. Try a watchdog report while it is still running.
  // Never wait for the watchdog during $done; Loon may cancel outstanding watchdog traffic when the script ends.
  if(active&&watchMs)try{setTimeout(()=>{if(!finished)try{const report=reportSnapshot("watchdog");print("WATCHDOG "+watchMs);upload(report,code=>print("WATCHDOG_"+code),()=>finished);}catch(_){}},watchMs);}catch(_){}
  function done(...values){
   if(finished)return;
-  if(!active){finished=true;if(enabled||manual||!disabled)print(configCode);return manual?nativeDone(manualResult(configCode)):nativeDone(...values);}
-  let report;try{report=reportSnapshot("complete",values);}catch(_){finished=true;print("REPORT_FAILED");return manual?nativeDone(manualResult("REPORT_FAILED")):nativeDone(...values);}
+  let delivered=values,guarded=false;
+  // A malformed translation response must never replace a valid original VTT.
+  if(fastAI&&typeof originalBody==="string"&&bodyInfo(originalBody).kind==="vtt"){
+   const raw=values[0]||{},r=raw.response||raw;
+   if(Object.prototype.hasOwnProperty.call(r,"body")){
+    try{guarded=typeof r.body!=="string"||Object.values(structureChecks(originalBody,r.body)).some(x=>x===false);}catch(_){guarded=true;}
+    if(guarded){record({event:"diagnostic",code:"FITNESS_STRUCTURE_FALLBACK",metrics:{}});delivered=[{}];}
+   }
+  }
+  if(!active){finished=true;if(enabled||manual||!disabled)print(configCode);return manual?nativeDone(manualResult(configCode)):nativeDone(...delivered);}
+  let report;try{
+   report=reportSnapshot("complete",values);
+   if(fastAI){
+    report.delivery=guarded||!report.after.bodyReturned?"original":"modified";
+    if(guarded)report.fallbackReason="structure";
+   }
+  }catch(_){finished=true;print("REPORT_FAILED");return manual?nativeDone(manualResult("REPORT_FAILED")):nativeDone(...delivered);}
   finished=true;
-  upload(report,code=>{print(code);if(manual)nativeDone(manualResult(code));else nativeDone(...values);});
+  upload(report,code=>{print(code);if(manual)nativeDone(manualResult(code));else nativeDone(...delivered);});
  }
  return {argument:filtered,done,console:wrappedConsole,http:wrappedHTTP,exception:e=>{record({event:"script_exception",kind:errorType(e)});done({});}};
 }

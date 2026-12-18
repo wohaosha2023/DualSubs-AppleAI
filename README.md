@@ -4,7 +4,7 @@
 
 - 正式订阅 V6.0.6（稳定基线，尚未切换至候选版）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleAI.plugin`
-- 合并候选版 V6.1.4（iRingo TV + DualSubs，测试入口）：
+- 合并候选版 V6.1.5（iRingo TV + DualSubs，测试入口）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.AppleOne.Candidate.plugin`
 - 独立直连规则（远程规则，策略 DIRECT）：
   `https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Rules/AppleOne.Direct.list`
@@ -28,3 +28,10 @@ npm run check
 ```
 
 构建器仅生成候选插件与对应脚本，不覆盖正式入口。候选插件内部脚本指向 main，避免依赖开发分支。保持第三方许可和原始文件。
+
+### V6.1.5 Fitness 播放优先
+
+- AI 字幕每批最多 8 条/650 字符，最多 3 个并行请求；单片翻译截止 4.2 秒。保留按编号成功返回的中文，其余原文放行，不显示错误占位符。
+- AI 翻译脚本另有 4.8 秒兜底，字幕格式、数量、时间轴或时间戳映射异常时返回原响应。
+- Fitness 诊断在脚本执行时预先验证私有仓库，完成后仍直接上传，最多额外等待 1.8 秒；不新增本地日志缓存或队列。日志上传失败不阻塞超过预算。
+- 不改变稳定版、其他字幕模式、CDN/MITM/直连规则。上述限时取决于 Loon 正常调度；实际卡顿修复和 API 翻译速度仍需实机验证。
