@@ -5,12 +5,12 @@ import {deepScript,selfTest} from "./build-debug.mjs";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const write=(p,s)=>{const f=path.join(root,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s);};
-const dir="Scripts/Fitness/v200/";
+const dir="Scripts/Fitness/v201/";
 const base="https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/"+dir;
 const codes="FITNESS_ISOLATED_MASTER FITNESS_ISOLATED_PLAYLIST FITNESS_ISOLATED_VTT";
 let remote=read("src/debug/remote.js");
 for(const [a,b] of [
- ['version:"6.1.7-candidate"','version:"2.0.0-fitness"'],
+ ['version:"6.1.7-candidate"','version:"2.0.1-fitness"'],
  ['const diagnosticCodes=new Set("','const diagnosticCodes=new Set("'+codes+' '],
  ['|conditional|uriLine|discontinuity)=','|conditional|uriLine|discontinuity|tracks|english|rewritten|rebased)='],
  ['const safeArgs={};','const safeArgs={};if(source==="fitness-isolated-vtt")safeArgs.AppleAIMode="AI";'],
@@ -36,18 +36,18 @@ const diagnostics=["AppleOneDeepTrace","AppleOneDebugUpload","AppleOneDebugRepo"
 const args=ns=>[...ns,...diagnostics].map(ref).join(", ");
 const script=(trigger,file,tag,timeout,ns=[],opts="")=>trigger+' then script("'+base+file+'.js", {'+args(ns)+'}) with tag='+JSON.stringify(tag)+', timeout='+timeout+opts;
 const match=p=>ref("url")+" ~= /"+p+"/i";
-const master=String.raw`^https?:\/\/play(?:-edge)?(?:-cdn)?\.itunes\.apple\.com\/WebObjects\/(?:MZPlay|MZPlayLocal)\.woa\/hls\/workout\/[^?#]+\.m3u8(?:[?#].*)?$`;
+const master=String.raw`^https?:\/\/(?:play(?:-edge)?(?:-cdn)?|hls)\.itunes\.apple\.com\/WebObjects\/(?:MZPlay|MZPlayLocal)\.woa\/hls\/workout\/playlist\.m3u8(?:[?#].*)?$`;
 const local=String.raw`^https?:\/\/fitness-subtitles\.invalid(?:\/|$)`;
 const get=ref("request.method")+' == "GET"';
 const optional=", enable="+ref("AppleOneDeepTrace");
 const lines=[
  "#!name = Fitness+ AI 中文字幕（独立字幕通道）",
- "#!desc = 实验性独立字幕通道：仅改写 Fitness 播放控制入口的原生英文字幕 URI，音视频 CDN 不参与 MITM。字幕取流失败回原始英文；AI 把字幕文本发送至硅基流动。可直接上传脱敏诊断，无缓存。若控制入口未命中则不翻译。",
+ "#!desc = 实验性独立字幕通道：仅改写 Fitness 播放控制入口的原生英文字幕 URI，已观察的音视频 CDN hls-svod 不参与 MITM；hls 域仅匹配 Fitness 控制脚本，但可能承载其他媒体。字幕取流失败回原始英文；AI 把字幕文本发送至硅基流动。可直接上传脱敏诊断，无缓存。若控制入口未命中则不翻译。",
  "#!homepage = https://github.com/wohaosha2023/DualSubs-AppleAI",
  "#!tag = Fitness+",
  "#!system = iOS,iPadOS",
  "#!date = 2026-12-18",
- "#!version = 2.0.0-fitness",
+ "#!version = 2.0.1-fitness",
  "",
  "[Argument]",
  'AppleAIKey = input,"",tag=[AI] 硅基流动 API Key,desc=仅在 Loon 本地填写；请勿分享或提交。',
@@ -76,7 +76,7 @@ const lines=[
  script("network-changed","deep-network","Fitness 网络变化",6,[],optional),
  "",
  "[MITM]",
- "hostname = play.itunes.apple.com, play-edge.itunes.apple.com, play-cdn.itunes.apple.com, play-edge-cdn.itunes.apple.com, fitness-subtitles.invalid, -hls.itunes.apple.com, -hls-svod.itunes.apple.com",
+ "hostname = play.itunes.apple.com, play-edge.itunes.apple.com, play-cdn.itunes.apple.com, play-edge-cdn.itunes.apple.com, fitness-subtitles.invalid, hls.itunes.apple.com, -hls-svod.itunes.apple.com",
  ""
 ];
 write("Loon/DualSubs.Fitness.AI.plugin",lines.join("\n"));

@@ -1,6 +1,6 @@
 # Fitness+ 独立专用插件 V1.0.3（历史版本）
 
-当前订阅已升级为 [V2.0.0 独立字幕通道实验版](FITNESS_ISOLATED.md)。本页仅描述历史行为。
+当前订阅已升级为 [V2.0.1 独立字幕通道实验版](FITNESS_ISOLATED.md)。本页仅描述历史行为。
 
 订阅：`https://raw.githubusercontent.com/wohaosha2023/DualSubs-AppleAI/main/Loon/DualSubs.Fitness.AI.plugin`
 

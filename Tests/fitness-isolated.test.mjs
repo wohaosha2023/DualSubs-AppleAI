@@ -44,7 +44,7 @@ test("invalid local routes cannot be used to make arbitrary network requests",()
  assert.equal(pure.fitnessLocalURL("playlist",video),null);
  assert.equal(pure.fitnessDecodeLocal(localVtt+"&other=x"),null);
 });
-function run(file,{url=masterURL,response,sourceStatus=200,sourceBody=playlist,sourceHeaders={},hangSource=false,hangAI=false,hangUpload=false,arg={},reqHeaders={},method="GET"}={}){
+function run(file,{url=masterURL,response,sourceStatus=200,sourceBody=playlist,sourceHeaders={},hangSource=false,hangAI=false,hangUpload=false,arg={},reqHeaders={},method="GET",version="v200"}={}){
  const gets=[],posts=[],reports=[],done=[],timers=[],logs=[];let resolve,now=Date.now();const result=new Promise(r=>resolve=r);
  const context={
   Date:class extends Date{static now(){return now;}},
@@ -55,7 +55,7 @@ function run(file,{url=masterURL,response,sourceStatus=200,sourceBody=playlist,s
   setTimeout(fn,ms){const t={fn,at:now+ms,cleared:false};timers.push(t);return t;},clearTimeout(t){t.cleared=true;}
  };
  if(response!==undefined)context.$response=response;
- vm.runInNewContext(read("Scripts/Fitness/v200/"+file+".js"),context);
+ vm.runInNewContext(read("Scripts/Fitness/"+version+"/"+file+".js"),context);
  return {gets,posts,reports,done,result,logs,advance(ms){now+=ms;for(const t of timers)if(!t.cleared&&t.at<=now){t.cleared=true;t.fn();}}};
 }
 test("control response script routes English subtitles and directly logs only safe aggregate evidence",async()=>{
@@ -95,7 +95,7 @@ test("fall open to original native source or original VTT, including stalled sou
  const upload=run("virtual",{url:localVtt,sourceBody:rawVtt,hangUpload:true});await new Promise(r=>setImmediate(r));upload.advance(1100);assert.match((await upload.result).response.body,/继续加油/);assert.equal(upload.done.length,1);
 });
 test("isolated plugin never MITMs the HLS media CDN or runs media request scripts; no persistence",()=>{
- const p=read("Loon/DualSubs.Fitness.AI.plugin");
+ const p=read("Tests/fixtures/fitness-v200.plugin");
  assert.match(p,/#!version = 2\.0\.0-fitness/);
  const hosts=p.match(/^hostname = (.*)$/m)[1].split(/,\s*/);
  assert.ok(hosts.includes("-hls.itunes.apple.com")&&hosts.includes("-hls-svod.itunes.apple.com"));assert.ok(!hosts.includes("hls.itunes.apple.com")&&!hosts.includes("hls-svod.itunes.apple.com"));
@@ -103,4 +103,27 @@ test("isolated plugin never MITMs the HLS media CDN or runs media request script
  assert.equal(p.split("\n").filter(l=>l.startsWith("request if ")).length,1);assert.equal(p.split("\n").filter(l=>l.startsWith("response if ")).length,1);
  assert.doesNotMatch(p,/Scripts\/Fitness\/v10[0-3]\//);
  for(const path of ["master","virtual"])assert.doesNotMatch(read("Scripts/Fitness/v200/"+path+".js"),/\$persistentStore|\$prefs|localStorage|sessionStorage/);
+});
+
+test("v201 allows the missing hls control entry, never matches media or hls-svod, and logs the new version",async()=>{
+ const p=read("Loon/DualSubs.Fitness.AI.plugin");
+ assert.match(p,/#!version = 2\.0\.1-fitness/);
+ const hosts=p.match(/^hostname = (.*)$/m)[1].split(/,\s*/);
+ assert.ok(hosts.includes("hls.itunes.apple.com")&&hosts.includes("-hls-svod.itunes.apple.com"));
+ assert.ok(!hosts.includes("hls-svod.itunes.apple.com")&&!hosts.includes("-hls.itunes.apple.com"));
+ const rules=p.split("\n").filter(l=>l.startsWith("response if "));
+ assert.equal(rules.length,1);
+ const re=new RegExp(rules[0].match(/~= \/(.*?)\/i then script/)[1],"i");
+ const entry="https://hls.itunes.apple.com/WebObjects/MZPlayLocal.woa/hls/workout/playlist.m3u8?private=master";
+ assert.equal(re.test(entry),true);assert.equal(re.test(masterURL),true);
+ for(const u of [upstreamMaster,audio,video,en,vtt,entry.replace("hls.itunes","hls-svod.itunes"),entry.replace("playlist.m3u8","video.m3u8"),entry.replace("/workout/","/movie/"),audio.replace("hls-svod.itunes","hls.itunes")])assert.equal(re.test(u),false,u);
+ assert.equal(p.split("\n").filter(l=>l.startsWith("request if ")).length,1);
+ assert.doesNotMatch(p,/Scripts\/Fitness\/v(?:10[0-3]|200)\//);
+ for(const path of ["master","virtual"])assert.doesNotMatch(read("Scripts/Fitness/v201/"+path+".js"),/\$persistentStore|\$prefs|localStorage|sessionStorage/);
+ const r=run("master",{url:entry,version:"v201",response:{status:200,body:master}});
+ assert.equal((await r.result).body,master.replace(en,localList));
+ assert.equal(r.reports[0].version,"2.0.1-fitness");
+ const v=run("virtual",{url:localVtt,version:"v201",sourceBody:rawVtt});
+ assert.match((await v.result).response.body,/继续加油/);
+ assert.equal(v.reports[0].version,"2.0.1-fitness");
 });
